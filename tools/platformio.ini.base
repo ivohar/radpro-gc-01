@@ -3,8 +3,13 @@ platform = ststm32
 framework = cmsis
 build_flags =
     -flto
+    -fno-move-loop-invariants
+    -fno-inline-small-functions
+    -fno-schedule-insns2
+    -fno-tree-dominator-opts
     -DQFP
     -DMCURENDERER_WITHOUT_BITMAP_SUPPORT
+    -DMCUMAX_PAWN_EVAL_DISABLED
     -Wl,--defsym,__aeabi_fadd=qfp_fadd
     -Wl,--defsym,__aeabi_fsub=qfp_fsub
     -Wl,--defsym,__aeabi_fmul=qfp_fmul
@@ -71,7 +76,6 @@ build_flags =
     -DBOOTLOADER
     -DFAST_SYSTEM_CLOCK
     -DBATTERY_REMOVABLE
-    -DPWR_USB
     -DTUBE_HV_PWM
     -DDISPLAY_128X64
     -DDISPLAY_MONOCHROME
@@ -106,8 +110,6 @@ build_flags =
     -DUSB_AUTOPOWER_ON
     -DSTM32_SYNC_PERIPHERALS
     -DBOOTLOADER
-    -DPWR_VCC
-    -DPWR_USB
     -DKEYBOARD_3_KEYS
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
@@ -191,7 +193,6 @@ build_flags =
     -DSTM32_SYNC_PERIPHERALS
     -DBOOTLOADER
     -DUSB_AUTOPOWER_ON
-    -DPWR_USB
     -DTUBE_HV_PWM
     -DKEYBOARD_4_KEYS
     -DDISPLAY_240X320
@@ -214,12 +215,11 @@ build_flags =
     ${base.build_flags}
     -DGMC800
     -DGMC800V2
-    -DFIRMWARE_BASE=0x08006000
+    -DFIRMWARE_BASE=0x08005000
     -DSTM32_SYNC_PERIPHERALS
     -DUSB_AUTOPOWER_ON
     -DUSBD_ASM_DRIVER
     -DUSB_PMASIZE=0x200
-    -DPWR_USB
     -DTUBE_HV_PWM
     -DKEYBOARD_4_KEYS
     -DDISPLAY_240X320
@@ -232,5 +232,5 @@ build_flags =
     -DALERT_LED_EN
     -DGAME
 board_build.ldscript = scripts/gmc800v2.ld
-board_upload.offset_address = 0x08006000
+board_upload.offset_address = 0x08005000
 upload_flags = -c set CPUTAPID 0x2ba01477
