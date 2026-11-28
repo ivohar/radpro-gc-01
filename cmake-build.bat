@@ -12,6 +12,10 @@ set CLEAN=0
 set SIMULATOR=0
 set SHOW_HELP=0
 
+REM MSYS2 UCRT64 installation providing gcc and SDL2 for the simulator
+REM (set MSYS2_UCRT64 beforehand to use a different location)
+if not defined MSYS2_UCRT64 set "MSYS2_UCRT64=C:\msys64\ucrt64"
+
 REM Parse command line arguments
 :parse_args
 if "%~1"=="" goto :check_args
@@ -132,10 +136,15 @@ if not exist "%BUILD_DIR%" mkdir "%BUILD_DIR%"
 REM Configure
 echo Configuring...
 if %SIMULATOR%==1 (
+    REM Put MSYS2 first in PATH so its gcc finds matching DLLs, at build and run time
+    set "PATH=%MSYS2_UCRT64%\bin;%PATH%"
+    set "MSYS2_UCRT64_CMAKE=%MSYS2_UCRT64:\=/%"
     cmake -G Ninja -B "%BUILD_DIR%" ^
         -DRADPRO_SIMULATOR=ON ^
         -DRADPRO_LANGUAGE=%LANGUAGE% ^
-        -DCMAKE_BUILD_TYPE=Debug
+        -DCMAKE_BUILD_TYPE=Debug ^
+        -DCMAKE_C_COMPILER=gcc ^
+        "-DCMAKE_PREFIX_PATH=!MSYS2_UCRT64_CMAKE!"
 ) else (
     cmake -G Ninja -B "%BUILD_DIR%" ^
         -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake ^
@@ -167,7 +176,12 @@ echo ========================================
 echo Build Successful!
 echo ========================================
 if %SIMULATOR%==1 (
-    echo Executable: %BUILD_DIR%\radpro-simulator.exe
+    echo Executables:
+    echo   %BUILD_DIR%\radpro-monochrome.exe
+    echo   %BUILD_DIR%\radpro-color-landscape.exe
+    echo   %BUILD_DIR%\radpro-color-portrait.exe
+    echo   %BUILD_DIR%\radpro-color-portrait-125ppi.exe
+    echo Run them with %MSYS2_UCRT64%\bin in PATH ^(for SDL2.dll^).
 ) else (
     echo Firmware files:
     echo   %BUILD_DIR%\%BUILD_NAME%.elf

@@ -106,10 +106,22 @@ mkdir -p "${BUILD_DIR}"
 # Configure
 echo -e "${GREEN}Configuring...${NC}"
 if [ "$SIMULATOR" = true ]; then
+    SIM_ARGS=()
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+            # Windows: use gcc and SDL2 from MSYS2 UCRT64 (override with MSYS2_UCRT64).
+            # Its bin directory must come before Git Bash's own /mingw64/bin,
+            # otherwise gcc loads mismatched DLLs and fails without a message.
+            MSYS2_UCRT64="${MSYS2_UCRT64:-C:/msys64/ucrt64}"
+            export PATH="$(cygpath -u "${MSYS2_UCRT64}")/bin:${PATH}"
+            SIM_ARGS+=(-DCMAKE_C_COMPILER=gcc "-DCMAKE_PREFIX_PATH=$(cygpath -m "${MSYS2_UCRT64}")")
+            ;;
+    esac
     cmake -G Ninja -B "${BUILD_DIR}" \
         -DRADPRO_SIMULATOR=ON \
         -DRADPRO_LANGUAGE="${LANGUAGE}" \
-        -DCMAKE_BUILD_TYPE=Debug
+        -DCMAKE_BUILD_TYPE=Debug \
+        "${SIM_ARGS[@]}"
 else
     cmake -G Ninja -B "${BUILD_DIR}" \
         -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake \
@@ -130,7 +142,10 @@ echo -e "${GREEN}Build Successful!${NC}"
 echo -e "${GREEN}========================================${NC}"
 
 if [ "$SIMULATOR" = true ]; then
-    echo -e "${YELLOW}Executable:${NC} ${BUILD_DIR}/radpro-simulator"
+    echo -e "${YELLOW}Executables:${NC}"
+    for variant in monochrome color-landscape color-portrait color-portrait-125ppi; do
+        echo "  ${BUILD_DIR}/radpro-${variant}"
+    done
 else
     echo -e "${YELLOW}Firmware files:${NC}"
     echo "  ${BUILD_DIR}/${BUILD_NAME}.elf"

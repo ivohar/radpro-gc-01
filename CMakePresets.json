@@ -42,16 +42,36 @@
       }
     },
     {
-      "name": "simulator",
-      "displayName": "SDL Simulator",
-      "description": "SDL-based desktop simulator",
+      "name": "simulator-base",
+      "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/simulator",
       "cacheVariables": {
         "RADPRO_SIMULATOR": "ON",
         "RADPRO_LANGUAGE": "en",
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc"
       }
+    },
+    {
+      "name": "simulator",
+      "inherits": "simulator-base",
+      "displayName": "SDL Simulator (Windows, MSYS2 UCRT64)",
+      "description": "SDL-based desktop simulator using gcc and SDL2 from MSYS2 UCRT64 in C:/msys64/ucrt64 (for another location, override in CMakeUserPresets.json)",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "environment": {
+        "PATH": "C:/msys64/ucrt64/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "C:/msys64/ucrt64"
+      }
+    },
+    {
+      "name": "simulator-unix",
+      "inherits": "simulator-base",
+      "displayName": "SDL Simulator",
+      "description": "SDL-based desktop simulator using the system gcc and SDL2",
+      "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     }
   ],
   "buildPresets": [
@@ -70,6 +90,10 @@
     {
       "name": "simulator",
       "configurePreset": "simulator"
+    },
+    {
+      "name": "simulator-unix",
+      "configurePreset": "simulator-unix"
     }
   ]
 }
