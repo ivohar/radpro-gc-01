@@ -68,6 +68,15 @@ static const mr_color_t displayColors[][4] = {
     // Instrument frame primary
 {mr_get_color(0xFFFFFF), mr_get_color(0x363636), mr_get_color(0x000000), mr_get_color(0xF8FCF8)},
 
+    // Instrument frame primary, warning zone: frame primary darkened in day
+    // and dusk by two RGB565 red/blue steps (green: four, so it stays grey);
+    // none at night, as frame primary is already black (a lighter zone reads
+    // as the opposite of a darker one)
+{mr_get_color(0xDDDDDD), mr_get_color(0x242424), mr_get_color(0x000000), mr_get_color(0x60B060)},
+
+    // Instrument frame primary, alarm zone: twice the warning zone's steps
+{mr_get_color(0xC5C5C5), mr_get_color(0x141414), mr_get_color(0x000000), mr_get_color(0xE070E0)},
+
     // Instrument frame tertiary
 {mr_get_color(0xB1B1B1), mr_get_color(0x5E5E5E), mr_get_color(0x8B815F), mr_get_color(0xF0F8F0)},
 
