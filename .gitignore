@@ -8,3 +8,4 @@ Makefile
 compile_commands.json
 tools/oldbins/
 tools/fnirsi*/
+CLAUDE.md

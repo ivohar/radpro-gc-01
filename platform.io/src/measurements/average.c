@@ -26,8 +26,6 @@ typedef enum
     AVERAGE_TAB_ALERT = AVERAGE_TAB_NUM,
 } AverageTab;
 
-static void clearAverageRate(void);
-
 static const int32_t averagingTimes[] = {
     30 * 24 * 60 * 60, // Off (30 days)
     24 * 60 * 60,      // 24 hours
@@ -56,7 +54,7 @@ static const float averagingConfidences[] = {
 
 static struct
 {
-    PulsePeriod period;
+    uint32_t pulseCount;
     Rate rate;
 
     uint32_t snapshotPulseCount;
@@ -75,7 +73,7 @@ void resetAverageRate(void)
     selectMenuItem(&averageMenu, settings.averaging);
 }
 
-static void clearAverageRate(void)
+void clearAverageRate(void)
 {
     memset(&average, 0, sizeof(average));
 
@@ -100,7 +98,7 @@ static float getAveragingConfidenceThreshold(void)
 
 static bool isAverageSaturated(void)
 {
-    return (average.rate.time == UINT32_MAX) || (average.period.pulseCount == UINT32_MAX);
+    return (average.rate.time == UINT32_MAX) || (average.pulseCount == UINT32_MAX);
 }
 
 static bool isAverageDone(void)
@@ -117,57 +115,38 @@ static bool isAverageDone(void)
            (average.rate.confidence < confidenceThreshold);
 }
 
-static bool updateAverageRateTimer()
-{
-    bool done = isAverageDone();
-
-    bool previousDone = average.done;
-    average.done = done;
-
-    if (!(previousDone && done))
-    {
-        average.snapshotPulseCount = average.period.pulseCount;
-        average.snapshotRate = average.rate;
-    }
-
-    bool doneTriggered = (!previousDone && done);
-    if (doneTriggered)
-        triggerAlert(true);
-
-    return doneTriggered;
-}
-
-static void updateAverageRateTab(bool doneTriggered)
-{
-    if (isTubeFaultAlertTriggered() || doneTriggered)
-        averageTab = AVERAGE_TAB_ALERT;
-    else if (averageTab == AVERAGE_TAB_ALERT)
-    {
-        if (!getTubeFaultAlertLevel() && !average.done)
-            averageTab = AVERAGE_TAB_TIME;
-    }
-}
-
-void updateAverageRate(PulsePeriod *period)
+void updateAverageRate(uint32_t pulseCount)
 {
     if (isAverageSaturated())
         return;
 
-    // Update average rate
+    // Update average rate: n / t for timed averaging; confidence averaging
+    // stops on the pulse count, so (n - 1) / t is unbiased
     average.rate.time = addClamped(average.rate.time, 1);
-    if (period->pulseCount)
-    {
-        if (!average.period.pulseCount)
-            average.period.firstTick = period->firstTick;
-        average.period.lastTick = period->lastTick;
-        average.period.pulseCount = addClamped(average.period.pulseCount, period->pulseCount);
+    average.pulseCount = addClamped(average.pulseCount, pulseCount);
 
-        calculateRate(&average.rate, &average.period);
+    uint32_t n = average.pulseCount;
+    if (n && !isTimeAveraging())
+        n--;
+    calculateRate(&average.rate, n, average.rate.time);
+
+    // Snapshot is frozen once done
+    bool previousDone = average.done;
+    average.done = isAverageDone();
+
+    if (!previousDone || !average.done)
+    {
+        average.snapshotPulseCount = average.pulseCount;
+        average.snapshotRate = average.rate;
     }
 
-    bool doneTriggered = updateAverageRateTimer();
+    bool doneTriggered = (!previousDone && average.done);
+    if (doneTriggered)
+        triggerAlert(true);
 
-    updateAverageRateTab(doneTriggered);
+    averageTab = updateMeasurementAlertTab(averageTab, AVERAGE_TAB_ALERT,
+                                           isTubeFaultAlertTriggered() || doneTriggered,
+                                           getTubeFaultAlertLevel() || average.done);
 }
 
 float getAverageRate(void)
@@ -177,7 +156,7 @@ float getAverageRate(void)
 
 // Average rate view
 
-static const char *getAverageRateAlertString(void)
+NOINLINE static const char *getAverageRateAlertString(void)
 {
     if (getTubeFaultAlertLevel())
         return getString(STRING_ALERT_FAULT);
@@ -187,115 +166,39 @@ static const char *getAverageRateAlertString(void)
         return NULL;
 }
 
-static void advanceAverageRateTab(void)
+void advanceAverageRateTab(void)
 {
-    uint32_t tabNum = getAverageRateAlertString() ? (AVERAGE_TAB_NUM + 1) : AVERAGE_TAB_NUM;
-
-    averageTab++;
-    if (averageTab >= tabNum)
-        averageTab = AVERAGE_TAB_TIME;
+    averageTab = getNextMeasurementTab(averageTab,
+                                       AVERAGE_TAB_NUM + (getAverageRateAlertString() != NULL));
 }
 
-static MeasurementStyle getAverageRateMeasurementStyle(void)
+void drawAverageRateView(void)
 {
-    if (average.done)
-        return MEASUREMENTSTYLE_DONE;
+    MeasurementStyle style = average.done ? MEASUREMENTSTYLE_DONE : MEASUREMENTSTYLE_NORMAL;
 
-    return MEASUREMENTSTYLE_NORMAL;
-}
-
-static void drawAverageRateValue(void)
-{
-    char valueString[32] = "";
-    char unitString[32] = "";
-    buildValueString(valueString, unitString, average.snapshotRate.value, &pulseUnits[settings.doseUnits].rate, doseUnitsMinMetricPrefix[settings.doseUnits]);
-
-    drawTitleBar(getString(STRING_AVERAGE));
-    drawMeasurementValue(valueString, unitString, average.snapshotRate.confidence, getAverageRateMeasurementStyle());
-}
-
-static void drawAverageRateTab(void)
-{
-    char valueString[32] = "";
-    char unitString[32] = " ";
-    const char *keyString = NULL;
+    drawPulseMeasurementValue(getString(STRING_AVERAGE), average.snapshotRate.value, false, average.snapshotRate.confidence, style);
 
     switch (averageTab)
     {
     case AVERAGE_TAB_TIME:
-        strcatTime(valueString, average.snapshotRate.time);
-
-        keyString = getString(STRING_TIME);
+        drawMeasurementInfoTime(getString(STRING_TIME), average.snapshotRate.time, style);
 
         break;
 
     case AVERAGE_TAB_RATE:
-        buildValueString(valueString, unitString, average.snapshotRate.value, &pulseUnits[settings.secondaryDoseUnits].rate, doseUnitsMinMetricPrefix[settings.secondaryDoseUnits]);
-
-        keyString = getString(STRING_RATE);
+        drawPulseMeasurementInfo(getString(STRING_RATE), average.snapshotRate.value, settings.secondaryDoseUnits, false, style);
 
         break;
 
     case AVERAGE_TAB_DOSE:
-        buildValueString(valueString, unitString, average.snapshotPulseCount, &pulseUnits[DOSE_UNITS_CPM].dose, doseUnitsMinMetricPrefix[DOSE_UNITS_CPM]);
-
-        keyString = getString(STRING_DOSE);
+        // Pulse count
+        drawPulseMeasurementInfo(getString(STRING_DOSE), average.snapshotPulseCount, DOSE_UNITS_CPM, true, style);
 
         break;
 
     default:
-        break;
-    }
-
-    drawMeasurementInfo(keyString, valueString, unitString, getAverageRateMeasurementStyle());
-}
-
-static void drawAverageRateView(void)
-{
-    drawAverageRateValue();
-
-    if (averageTab == AVERAGE_TAB_ALERT)
         drawMeasurementAlert(getAverageRateAlertString());
-    else
-        drawAverageRateTab();
-}
 
-void onAverageRateViewEvent(ViewEvent event)
-{
-    if (onMeasurementViewEvent(event))
-        return;
-
-    switch (event)
-    {
-    case EVENT_KEY_BACK:
-        advanceAverageRateTab();
-
-        requestViewUpdate();
-
-        break;
-
-    case EVENT_KEY_RESET:
-        triggerVibration();
-
-        clearAverageRate();
-
-        requestViewUpdate();
-
-        break;
-
-#if defined(VOICE)
-    case EVENT_KEY_PLAY:
-        playVoiceAverageRate();
-
-        break;
-#endif
-
-    case EVENT_DRAW:
-        drawAverageRateView();
-
-        break;
-
-    default:
         break;
     }
 }

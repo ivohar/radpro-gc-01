@@ -150,6 +150,7 @@ if(RADPRO_SIMULATOR)
         LANGUAGE="${RADPRO_LANGUAGE}"
         STRINGS="system/strings/${RADPRO_LANGUAGE}.h"
         MCURENDERER_SDL
+        MCUMAX_PAWN_EVAL_DISABLED
     )
 
     target_compile_options(radpro-simulator PRIVATE -O3)
@@ -203,6 +204,7 @@ endif()
 set(RADPRO_BOARD_DEFINES
     QFP
     MCURENDERER_WITHOUT_BITMAP_SUPPORT
+    MCUMAX_PAWN_EVAL_DISABLED
     ${RADPRO_BOARD_JSON_DEFINES}
 )
 

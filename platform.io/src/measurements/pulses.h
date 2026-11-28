@@ -14,6 +14,7 @@
 #include <stdint.h>
 
 #include "../measurements/measurements.h"
+#include "../ui/measurements.h"
 #include "../ui/menu.h"
 
 extern const Menu rateWarningMenu;
@@ -23,13 +24,6 @@ extern const Menu doseAlarmMenu;
 
 extern const Menu doseUnitsMenu;
 extern const Menu secondaryDoseUnitsMenu;
-
-typedef struct
-{
-    uint32_t firstTick;
-    uint32_t lastTick;
-    uint32_t pulseCount;
-} PulsePeriod;
 
 typedef struct
 {
@@ -59,10 +53,14 @@ extern const int8_t doseUnitsMinMetricPrefix[];
 
 extern const int8_t doseUnitsBarMinExponent[];
 
+void drawPulseMeasurementValue(const char *title, float value, bool isDose, float confidence, MeasurementStyle style);
+void drawPulseMeasurementInfo(const char *keyString, float value, uint32_t doseUnits, bool isDose, MeasurementStyle style);
+
 void resetPulses(void);
 
 void updateDoseUnits(void);
-void calculateRate(Rate *rate, PulsePeriod *period);
+void calculateRate(Rate *rate, uint32_t pulseCount, uint32_t time);
+float getDeadTimeCompensationFactor(float rate);
 float getRateFactor(void);
 float getDoseFactor(void);
 
@@ -72,6 +70,7 @@ void onPulseTick(void);
 void onPulsesHeartbeat(void);
 void updatePulses(void);
 
+Dose *getTubeDose(void);
 void setTubeTime(uint32_t value);
 uint32_t getTubeTime(void);
 void setTubePulseCount(uint32_t value);
