@@ -127,39 +127,134 @@ endfunction()
 # ============================================================================
 
 if(RADPRO_SIMULATOR)
-    # Collect SDL simulator sources
-    file(GLOB_RECURSE SDL_SOURCES CONFIGURE_DEPENDS
-        "${RADPRO_SOURCE_DIR}/src/sdl/*.c"
+    # Mirrors the upstream simulator build: the full application sources
+    # (minus the STM32 hardware layer) plus the SDL peripheral emulation,
+    # built once per display variant.
+    file(GLOB_RECURSE RADPRO_SIM_SOURCES CONFIGURE_DEPENDS
+        "${RADPRO_SOURCE_DIR}/src/*.c"
         "${RADPRO_SOURCE_DIR}/lib/mcu-renderer/*.c"
         "${RADPRO_SOURCE_DIR}/lib/mcu-max/*.c"
     )
+    list(FILTER RADPRO_SIM_SOURCES EXCLUDE REGEX ".*/src/stm32/.*")
 
-    # Create simulator executable
-    add_executable(radpro-simulator ${SDL_SOURCES})
+    # Simulated device configuration (shared by all variants)
+    set(RADPRO_SIM_DEFINES
+        SIMULATOR
+        LANGUAGE="${RADPRO_LANGUAGE}"
+        STRINGS="system/strings/${RADPRO_LANGUAGE}.h"
+        MCUMAX_PAWN_EVAL_DISABLED
 
-    target_include_directories(radpro-simulator PRIVATE
+        FLASH_BASE_=0x0
+        FLASH_SIZE_=0x10000
+        FLASH_PAGE_SIZE=0x400
+        FLASH_WORD_SIZE=0x2
+        FIRMWARE_BASE=0
+        FIRMWARE_SIZE=0
+
+        START_POWERED
+        TUBE_HV_PWM
+        SIMULATE_PULSES
+        KEYBOARD_5_KEYS
+        KEYBOARD_KEY_POWER_OK
+        MCURENDERER_SDL
+        BUZZER
+        VIBRATOR
+        PULSE_LED
+        GAME
+    )
+    set(RADPRO_SIM_INCLUDE_DIRS
         "${RADPRO_SOURCE_DIR}/src"
         "${RADPRO_SOURCE_DIR}/lib/mcu-renderer"
         "${RADPRO_SOURCE_DIR}/lib/mcu-max"
     )
+    set(RADPRO_SIM_LIBRARIES "")
 
-    target_compile_definitions(radpro-simulator PRIVATE
-        SIMULATOR
-        SIMULATOR_COMM
-        GAME
-        LANGUAGE="${RADPRO_LANGUAGE}"
-        STRINGS="system/strings/${RADPRO_LANGUAGE}.h"
-        MCURENDERER_SDL
-        MCUMAX_PAWN_EVAL_DISABLED
+    if(EMSCRIPTEN)
+        set(RADPRO_SIM_COMPILE_OPTIONS -O3 -sUSE_SDL=2)
+        set(RADPRO_SIM_LINK_OPTIONS -sUSE_SDL=2)
+        list(APPEND RADPRO_SIM_LIBRARIES SDL2)
+    else()
+        list(APPEND RADPRO_SIM_DEFINES _CRT_SECURE_NO_WARNINGS)
+        set(RADPRO_SIM_COMPILE_OPTIONS $<$<NOT:$<C_COMPILER_ID:MSVC>>:-O3>)
+        if(MSVC)
+            set(RADPRO_SIM_LINK_OPTIONS /NODEFAULTLIB:libcmt /NODEFAULTLIB:libcmtd)
+        else()
+            set(RADPRO_SIM_LINK_OPTIONS "")
+        endif()
+
+        # SDL2main is deliberately not linked: main.c defines a plain main()
+        # without including SDL.h, so there is no SDL_main for it to call
+        # (with MinGW, linking it fails with "undefined reference to SDL_main").
+        find_package(SDL2 CONFIG REQUIRED)
+        list(APPEND RADPRO_SIM_LIBRARIES
+            $<IF:$<TARGET_EXISTS:SDL2::SDL2>,SDL2::SDL2,SDL2::SDL2-static>
+        )
+
+        # Serial port emulation is optional: it needs the sercomm library
+        # (provided by vcpkg upstream).
+        find_path(SERCOMM_INCLUDE_DIR sercomm/sercomm.h)
+        find_library(SERCOMM_LIB NAMES sercomm)
+        if(SERCOMM_INCLUDE_DIR AND SERCOMM_LIB)
+            list(APPEND RADPRO_SIM_DEFINES SIMULATOR_COMM)
+            list(APPEND RADPRO_SIM_INCLUDE_DIRS "${SERCOMM_INCLUDE_DIR}")
+            list(APPEND RADPRO_SIM_LIBRARIES "${SERCOMM_LIB}")
+        else()
+            message(STATUS "sercomm not found: building the simulator without serial port support")
+        endif()
+    endif()
+
+    set(_font_dir "ui/fonts")
+    set(_lang "${RADPRO_LANGUAGE}")
+
+    # radpro_add_simulator(<target> <display/font definitions>...)
+    function(radpro_add_simulator target)
+        add_executable(${target} ${RADPRO_SIM_SOURCES})
+        set_target_properties(${target} PROPERTIES
+            C_STANDARD 23
+            C_STANDARD_REQUIRED ON
+        )
+        target_include_directories(${target} PRIVATE ${RADPRO_SIM_INCLUDE_DIRS})
+        target_compile_definitions(${target} PRIVATE ${RADPRO_SIM_DEFINES} ${ARGN})
+        target_compile_options(${target} PRIVATE ${RADPRO_SIM_COMPILE_OPTIONS})
+        target_link_options(${target} PRIVATE ${RADPRO_SIM_LINK_OPTIONS})
+        target_link_libraries(${target} PRIVATE ${RADPRO_SIM_LIBRARIES})
+    endfunction()
+
+    radpro_add_simulator(radpro-monochrome
+        DISPLAY_128X64
+        DISPLAY_MONOCHROME
+        FONT_SYMBOLS="${_font_dir}/font_symbols_monochrome.h"
+        FONT_LARGE="${_font_dir}/font_large_monochrome.h"
+        FONT_SMALL="${_font_dir}/font_small_${_lang}_monochrome.h"
+        FONT_MEDIUM="${_font_dir}/font_medium_${_lang}_monochrome.h"
     )
 
-    target_compile_options(radpro-simulator PRIVATE -O3)
+    radpro_add_simulator(radpro-color-landscape
+        DISPLAY_320X240
+        DISPLAY_COLOR
+        FONT_SYMBOLS="${_font_dir}/font_symbols_color.h"
+        FONT_LARGE="${_font_dir}/font_large_color_115.h"
+        FONT_SMALL="${_font_dir}/font_small_${_lang}_color_21.h"
+        FONT_MEDIUM="${_font_dir}/font_medium_${_lang}_color_32.h"
+    )
 
-    # Find and link SDL2
-    find_package(SDL2 CONFIG REQUIRED)
-    target_link_libraries(radpro-simulator PRIVATE
-        $<IF:$<TARGET_EXISTS:SDL2::SDL2>,SDL2::SDL2,SDL2::SDL2-static>
-        $<IF:$<TARGET_EXISTS:SDL2::SDL2main>,SDL2::SDL2main,>
+    radpro_add_simulator(radpro-color-portrait
+        DISPLAY_240X320
+        DISPLAY_COLOR
+        FONT_SYMBOLS="${_font_dir}/font_symbols_color.h"
+        FONT_LARGE="${_font_dir}/font_large_color_84.h"
+        FONT_SMALL="${_font_dir}/font_small_${_lang}_color_21.h"
+        FONT_MEDIUM="${_font_dir}/font_medium_${_lang}_color_32.h"
+    )
+
+    radpro_add_simulator(radpro-color-portrait-125ppi
+        DISPLAY_240X320
+        DISPLAY_125PPI
+        DISPLAY_COLOR
+        FONT_SYMBOLS="${_font_dir}/font_symbols_color.h"
+        FONT_LARGE="${_font_dir}/font_large_color_84.h"
+        FONT_SMALL="${_font_dir}/font_small_${_lang}_color_16.h"
+        FONT_MEDIUM="${_font_dir}/font_medium_${_lang}_color_24.h"
     )
 
     return()
