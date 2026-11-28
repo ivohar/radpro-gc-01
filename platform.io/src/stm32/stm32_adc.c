@@ -103,6 +103,13 @@ static void readPowerState(void)
 
     adc_enable(ADC1);
 
+    // Sample battery first, then VREF (as before Rad Pro 3.2): with VREF
+    // first, the first reading after reset read the battery voltage too low
+    // (GC-01), powering off for low battery right after power-on
+    adc_set_sampletime(ADC1, ADC_SAMPLETIME_DEFAULT);
+    adc_set_channel(ADC1, PWR_BAT_CHANNEL);
+    snapshot->battery = convertADC(PWR_BAT_SAMPLE_NUM);
+
     // Sample VREF
     adc_enable_vref_channel(ADC1);
     adc_enable_temperature_vref_channel(ADC1);
@@ -114,13 +121,9 @@ static void readPowerState(void)
     adc_disable_temperature_vref_channel(ADC1);
 #endif
 
-    // Sample battery
-    adc_set_sampletime(ADC1, ADC_SAMPLETIME_DEFAULT);
-    adc_set_channel(ADC1, PWR_BAT_CHANNEL);
-    snapshot->battery = convertADC(PWR_BAT_SAMPLE_NUM);
-
     // Sample PWR_CHRG
 #if defined(PWR_CHRG_CHANNEL)
+    adc_set_sampletime(ADC1, ADC_SAMPLETIME_DEFAULT);
     adc_set_channel(ADC1, PWR_CHRG_CHANNEL);
     uint32_t pwrChrgValue = convertADC(PWR_CHRG_SAMPLE_NUM) / PWR_CHRG_SAMPLE_NUM;
 

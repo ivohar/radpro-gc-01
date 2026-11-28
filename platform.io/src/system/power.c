@@ -40,6 +40,10 @@
 // Seconds the battery indicator is shown while powered off
 #define BATTERY_INDICATOR_TIME 5
 
+// Consecutive low-battery readings (one per second) needed to power off,
+// so that a single bad ADC reading does not power off the device
+#define BATTERY_LOW_COUNT 3
+
 typedef enum
 {
     POWERON_FLASHFAILURE, // Showing the checksum failure screen
@@ -61,6 +65,7 @@ static struct
 
     float batteryVoltage;
     uint8_t batteryLevel;
+    uint8_t batteryLowCount;
     bool previousUSBPowered;
 } power;
 
@@ -353,12 +358,21 @@ void updatePowerState(void)
     }
     power.batteryLevel = level;
 
-    // Low battery: power off
+    // Low battery: power off after BATTERY_LOW_COUNT consecutive readings
     bool usbPowered = isUSBPowered();
     if (power.poweredOn &&
         !usbPowered &&
         (voltage < batteryLow[settings.powerBatteryType]))
-        powerOffWithBatteryIndicator(true);
+    {
+        power.batteryLowCount++;
+        if (power.batteryLowCount >= BATTERY_LOW_COUNT)
+        {
+            power.batteryLowCount = 0;
+            powerOffWithBatteryIndicator(true);
+        }
+    }
+    else
+        power.batteryLowCount = 0;
 
     // USB connected: wake the display (powered off: show the battery
     // indicator, which also enables power for the display)
