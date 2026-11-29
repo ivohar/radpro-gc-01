@@ -145,9 +145,11 @@ static void onPowerOnViewEvent(ViewEvent event)
 
 void boot(void)
 {
-#if !defined(START_POWERED)
+    // The first battery reading is taken while powered off, so the
+    // low-battery check never acts on it
     updatePowerState();
 
+#if !defined(START_POWERED)
     // The debounced power key state needs samples taken after
     // initKeyboard(): wait for a full keyboard sample window
     sleep(KEY_TICKS);
