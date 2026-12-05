@@ -56,6 +56,21 @@ static const mr_color_t displayColors[][4] = {
     // On amplified active (selected menu item foreground)
 {mr_get_color(0x2E5075), mr_get_color(0xCAE4FF), mr_get_color(0x84A690), mr_get_color(0xE8F038)},
 
+    // Scroll bar: element active blended onto the menu item background, so
+    // the bar looks translucent (track 14%, 8%, 19%; thumb 50%, 39%, 50%)
+
+    // Scroll bar track (on container global)
+{mr_get_color(0xC6C6C6), mr_get_color(0x3D3D3D), mr_get_color(0x614D28), mr_get_color(0xE874E8)},
+
+    // Scroll bar thumb (on container global)
+{mr_get_color(0x919191), mr_get_color(0x777777), mr_get_color(0x8B815F), mr_get_color(0x703870)},
+
+    // Scroll bar track (on amplified enabled background)
+{mr_get_color(0x9BACC4), mr_get_color(0x495B73), mr_get_color(0x707158), mr_get_color(0xE8D8D0)},
+
+    // Scroll bar thumb (on amplified enabled background)
+{mr_get_color(0x768190), mr_get_color(0x7F8B9B), mr_get_color(0x8B8873), mr_get_color(0x48DC60)},
+
     // Running (green)
 {mr_get_color(0x008A00), mr_get_color(0x198100), mr_get_color(0x008D00), mr_get_color(0x000C00)},
 
@@ -160,6 +175,29 @@ static const mr_color_t displayColors[][3] = {
     {mr_get_color(0x1d3c67),
      mr_get_color(0xcae4ff),
      mr_get_color(0x58c8a2)},
+
+    // Scroll bar: element active blended onto the menu item background, so
+    // the bar looks translucent (track 14%, 8%, 19%; thumb 50%, 39%, 50%)
+
+    // Scroll bar track (on container global)
+    {mr_get_color(0xdddddd),
+     mr_get_color(0x3d3d3d),
+     mr_get_color(0x2e1f10)},
+
+    // Scroll bar thumb (on container global)
+    {mr_get_color(0x8e8e8e),
+     mr_get_color(0x777777),
+     mr_get_color(0x78532c)},
+
+    // Scroll bar track (on amplified enabled background)
+    {mr_get_color(0x9db6da),
+     mr_get_color(0x495b73),
+     mr_get_color(0x393a27)},
+
+    // Scroll bar thumb (on amplified enabled background)
+    {mr_get_color(0x69778c),
+     mr_get_color(0x7f8b9b),
+     mr_get_color(0x7d643c)},
 
     // Running (green)
     {mr_get_color(0x008300),
@@ -557,9 +595,9 @@ void drawRowLeft(const char *text, mr_rectangle_t *rectangle)
     drawRow(text, rectangle, PADDING_LEFT);
 }
 
-void drawRowRight(const char *text, mr_rectangle_t *rectangle)
+void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding)
 {
-    int16_t width = getTextWidth(text) + PADDING_RIGHT;
+    int16_t width = getTextWidth(text) + padding;
     rectangle->width = width;
     rectangle->x -= width;
     drawRow(text, rectangle, 0);

@@ -70,7 +70,7 @@ void drawTitleBar(const char *title)
         setFont(font_small);
 #endif
         setStrokeColor(COLOR_ELEMENT_ACTIVE);
-        drawRowRight(buffer, &rectangle);
+        drawRowRight(buffer, &rectangle, PADDING_RIGHT);
 
 #if defined(BATTERY_LEVEL_DEBUG)
         // Battery voltage (e.g. "3.58V")
@@ -84,13 +84,13 @@ void drawTitleBar(const char *title)
             setStrokeColor(COLOR_ALARM);
         else
             setStrokeColor(COLOR_ELEMENT_NEUTRAL);
-        drawRowRight(buffer, &rectangle);
+        drawRowRight(buffer, &rectangle, PADDING_RIGHT);
 #endif
     }
 
     // Battery icon
     setupBatteryIcon(buffer);
-    drawRowRight(buffer, &rectangle);
+    drawRowRight(buffer, &rectangle, PADDING_RIGHT);
 
     // Alert icon
     AlertLevel alertLevel = getAlertLevel();
@@ -106,17 +106,17 @@ void drawTitleBar(const char *title)
             notificationIconFilled = isAlertPending();
 
         setStrokeColor(alertLevelColorIndex[alertLevel]);
-        drawRowRight(notificationIconFilled ? ";" : ":", &rectangle);
+        drawRowRight(notificationIconFilled ? ";" : ":", &rectangle, PADDING_RIGHT);
     }
 
     // Lock icon
     setStrokeColor(COLOR_ELEMENT_NEUTRAL);
     if (isLockModeEnabled())
-        drawRowRight("<", &rectangle);
+        drawRowRight("<", &rectangle, PADDING_RIGHT);
 
     // Sound icon
     if (isSoundIconActive())
-        drawRowRight(settings.pulseSound ? "9" : "8", &rectangle);
+        drawRowRight(settings.pulseSound ? "9" : "8", &rectangle, PADDING_RIGHT);
 
     // Title
 #if defined(FONT_TITLEBAR)    
