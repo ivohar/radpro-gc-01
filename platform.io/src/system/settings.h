@@ -93,6 +93,7 @@ enum
 {
     DOSE_UNITS_SIEVERTS,
     DOSE_UNITS_REM,
+    DOSE_UNITS_ROENTGEN,
     DOSE_UNITS_CPM,
     DOSE_UNITS_CPS,
 
@@ -220,6 +221,8 @@ enum
 #define TUBE_TYPE_DEFAULT TUBE_TYPE_M4011
 #define TUBE_HVPROFILE_FACTORYDEFAULT_FREQUENCY 2500
 #define TUBE_HVPROFILE_FACTORYDEFAULT_DUTYCYCLE 0.163F
+#elif defined(UT334A)
+#define TUBE_TYPE_DEFAULT TUBE_TYPE_HH614
 #endif
 
 enum
@@ -430,8 +433,8 @@ typedef struct
     unsigned int pulseThreshold : 4;
 
     unsigned int source : 4;
-    unsigned int doseUnits : 2;
-    unsigned int secondaryDoseUnits : 2;
+    unsigned int doseUnits : 3;
+    unsigned int secondaryDoseUnits : 3;
     unsigned int instantaneousAveraging : 3;
     unsigned int averaging : 5;
     unsigned int magneticFieldUnits : 1;
