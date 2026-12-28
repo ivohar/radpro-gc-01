@@ -120,6 +120,9 @@ extern "C" {
  * @param textbuffer A user-provided buffer for rendering text, one byte per pixel.
  * It must hold at least the bounding box of the largest font used (width * height
  * bytes), otherwise text is not drawn. A larger buffer sends text in fewer transfers.
+ * It must be zero-filled (static buffers already are; clear one from malloc() or
+ * the stack with memset()). Text drawing leaves it zero-filled, so don't use it
+ * for anything else.
  * @param textbuffer_size  The size of the user-provided buffer.
  * @param sleep_callback A user-provided sleep callback.
  * @param set_reset_callback A user-provided set reset callback.
@@ -142,7 +145,7 @@ void mr_st7789_init(mr_t *mr,
                     mr_send_callback_t send16_callback);
 
 /**
- * Enables/disables the ST7789 display. Takes 120 ms to finish.
+ * Enables/disables the ST7789 display.
  *
  * @param mr The mcu-renderer instance.
  * @param value Display enable.
@@ -151,7 +154,7 @@ void mr_st7789_set_display(mr_t *mr,
                            bool value);
 
 /**
- * Enables/disables ST7789 sleep mode.
+ * Enables/disables ST7789 sleep mode. Takes 120 ms to finish.
  *
  * @param mr The mcu-renderer instance.
  * @param value Display sleep.
