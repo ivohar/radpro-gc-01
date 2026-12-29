@@ -112,6 +112,10 @@ void initGPIO(void)
 
 void initSystem(void)
 {
+    // Set VTOR again: the SystemInit() of some CMSIS versions (e.g. PlatformIO's)
+    // resets it to the start of flash, where the bootloader is
+    SCB->VTOR = FIRMWARE_BASE;
+
     // Set HSI as system clock
     modify_bits(RCC->CFGR, RCC_CFGR_SW_Msk, RCC_CFGR_SW_HSI);
     wait_until_bits_value(RCC->CFGR, RCC_CFGR_SWS_Msk, RCC_CFGR_SWS_HSI);
