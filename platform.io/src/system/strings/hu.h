@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SIKER\n\nAz adatnapló visszaállítva."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Dózis törlése?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Azonnali"
 #define STRING_AVERAGE "Átlag"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 hó"
 #define STRING_HISTORY_1_YEAR "1 é"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF-mérő"
+#define STRING_CLOUD_CHAMBER "Ködkamra"
+#define STRING_INTERVALS "Intervallumok"
+
 // Settings menu items
 #define STRING_SETTINGS "Beállítások"
 #define STRING_PULSES "Impulzusok"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Dátum és idő"
 #define STRING_POWER "Tápellátás"
 #define STRING_RANDOM_GENERATOR "Véletlenszám-generátor"
-#define STRING_GAME "Játék"
+#define STRING_GAME "Sakk"
 #define STRING_STATISTICS "Statisztika"
 #define STRING_DATAMODE "Adatmód"
 

@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SĖKMĖ\n\nDuomenų žurnalas atstatytas."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Atstatyti dozę?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Momentinis"
 #define STRING_AVERAGE "Vidutinis"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 mėn"
 #define STRING_HISTORY_1_YEAR "1 m"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF matuoklis"
+#define STRING_CLOUD_CHAMBER "Vilsono kamera"
+#define STRING_INTERVALS "Intervalai"
+
 // Settings menu items
 #define STRING_SETTINGS "Nustatymai"
 #define STRING_PULSES "Impulsai"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Data ir laikas"
 #define STRING_POWER "Maitinimas"
 #define STRING_RANDOM_GENERATOR "Atsitiktinis generatorius"
-#define STRING_GAME "Žaidimas"
+#define STRING_GAME "Šachmatai"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Duomenų režimas"
 

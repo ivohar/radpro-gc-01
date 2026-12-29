@@ -7,6 +7,8 @@
  * License: MIT
  */
 
+#if defined(APP_RNG)
+
 #include <stdbool.h>
 
 #include "../extras/rng.h"
@@ -15,6 +17,7 @@
 #include "../system/cmath.h"
 #include "../system/events.h"
 #include "../system/settings.h"
+#include "../ui/apps.h"
 #include "../ui/menu.h"
 #include "../ui/rng.h"
 #include "../ui/view.h"
@@ -241,6 +244,7 @@ static void onRNGViewEvent(ViewEvent event)
     switch (event)
     {
     case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
         showRNGMenu();
 
         break;
@@ -297,7 +301,7 @@ static const Menu rngMenu = {
     ARRAY_SIZE(rngModeMenuOptions),
     onRNGMenuGetOption,
     onRNGMenuSelect,
-    showSettingsMenu,
+    showAppsMenu,
 };
 
 void resetRNG(void)
@@ -311,3 +315,5 @@ void showRNGMenu(void)
 {
     showMenu(&rngMenu);
 }
+
+#endif

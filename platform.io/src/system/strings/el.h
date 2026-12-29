@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ΕΠΙΤΥΧΙΑ\n\nΤο αρχείο καταγραφής δεδομένων επαναφέρθηκε."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Επαναφορά δόσης;"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Στιγμιαία"
 #define STRING_AVERAGE "Μέσος όρος"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 μ"
 #define STRING_HISTORY_1_YEAR "1 έ"
 
+// Apps menu items
+#define STRING_EMF_METER "Μετρητής EMF"
+#define STRING_CLOUD_CHAMBER "Θάλαμος νέφωσης"
+#define STRING_INTERVALS "Διαστήματα"
+
 // Settings menu items
 #define STRING_SETTINGS "Ρυθμίσεις"
 #define STRING_PULSES "Παλμοί"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Ημερομηνία και ώρα"
 #define STRING_POWER "Τροφοδοσία"
 #define STRING_RANDOM_GENERATOR "Γεννήτρια τυχαίων"
-#define STRING_GAME "Παιχνίδι"
+#define STRING_GAME "Σκάκι"
 #define STRING_STATISTICS "Στατιστικά"
 #define STRING_DATAMODE "Λειτουργία δεδομένων"
 

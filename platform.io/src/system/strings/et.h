@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ÕNNESTUS\n\nAndmelogi on lähtestatud."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Lähtestada doos?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Hetkeline"
 #define STRING_AVERAGE "Keskmine"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 k"
 #define STRING_HISTORY_1_YEAR "1 a"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF-mõõtur"
+#define STRING_CLOUD_CHAMBER "Udukamber"
+#define STRING_INTERVALS "Intervallid"
+
 // Settings menu items
 #define STRING_SETTINGS "Seaded"
 #define STRING_PULSES "Impulsid"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Kuupäev ja kellaaeg"
 #define STRING_POWER "Toide"
 #define STRING_RANDOM_GENERATOR "Juhuarvugeneraator"
-#define STRING_GAME "Mäng"
+#define STRING_GAME "Male"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Andmerežiim"
 

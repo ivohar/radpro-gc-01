@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCES\n\nGegevenslog is gereset."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Dosis resetten?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Momentaan"
 #define STRING_AVERAGE "Gemiddeld"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 j"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF-meter"
+#define STRING_CLOUD_CHAMBER "Nevelkamer"
+#define STRING_INTERVALS "Intervallen"
+
 // Settings menu items
 #define STRING_SETTINGS "Instellingen"
 #define STRING_PULSES "Pulsen"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Datum en tijd"
 #define STRING_POWER "Energie"
 #define STRING_RANDOM_GENERATOR "Willekeurige generator"
-#define STRING_GAME "Spel"
+#define STRING_GAME "Schaken"
 #define STRING_STATISTICS "Statistieken"
 #define STRING_DATAMODE "Gegevensmodus"
 

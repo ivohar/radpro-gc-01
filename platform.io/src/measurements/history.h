@@ -10,6 +10,8 @@
 #if !defined(HISTORY_H)
 #define HISTORY_H
 
+#include <stdint.h>
+
 #include "../ui/view.h"
 
 void resetHistory(void);
@@ -20,7 +22,8 @@ void loadHistory(void);
 
 void updateHistory(void);
 
-void advanceHistoryTab(void);
-void drawHistoryView(void);
+uint8_t getHistoryLogValue(float value);
+
+void showHistoryView(void);
 
 #endif

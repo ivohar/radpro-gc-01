@@ -13,8 +13,8 @@
 #include "../measurements/average.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/electricfield.h"
-#include "../measurements/history.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/intervals.h"
 #include "../measurements/magneticfield.h"
 #include "../peripherals/display.h"
 #include "../peripherals/keyboard.h"
@@ -37,16 +37,26 @@ typedef enum
     MEASUREMENTS_VIEW_ELECTRIC_FIELD,
     MEASUREMENTS_VIEW_MAGNETIC_FIELD,
 #endif
-    MEASUREMENTS_VIEW_HISTORY,
 
     MEASUREMENTS_VIEW_NUM,
 } MeasurementView;
+
+typedef enum
+{
+    MEASUREMENTS_APP_RADIATION,
+#if defined(EMFMETER)
+    MEASUREMENTS_APP_EMF_METER,
+#endif
+
+    MEASUREMENTS_APP_NUM,
+} MeasurementApp;
 
 static struct
 {
     bool enabled;
 
-    uint32_t viewIndex;
+    MeasurementApp app;
+    uint32_t viewIndex[MEASUREMENTS_APP_NUM]; // Relative to the app's first view
 
     AlertLevel alertLevel;
     bool alertPending;
@@ -66,38 +76,50 @@ typedef void MeasurementViewHandler(void);
 typedef struct
 {
     MeasurementViewHandler *onDraw;
-    MeasurementViewHandler *onBack;  // Advance tab
-    MeasurementViewHandler *onReset; // Clear measurement (optional)
+    MeasurementViewHandler *onSelect; // Advance tab
+    MeasurementViewHandler *onReset;  // Clear measurement (optional)
 #if defined(VOICE)
     MeasurementViewHandler *onPlay; // Optional
 #endif
 } MeasurementViewHandlers;
 
 #if defined(VOICE)
-#define MEASUREMENT_VIEW(onDraw, onBack, onReset, onPlay) {onDraw, onBack, onReset, onPlay}
+#define MEASUREMENT_VIEW(onDraw, onSelect, onReset, onPlay) {onDraw, onSelect, onReset, onPlay}
 #else
-#define MEASUREMENT_VIEW(onDraw, onBack, onReset, onPlay) {onDraw, onBack, onReset}
+#define MEASUREMENT_VIEW(onDraw, onSelect, onReset, onPlay) {onDraw, onSelect, onReset}
 #endif
 
 static const MeasurementViewHandlers measurementViews[] = {
     MEASUREMENT_VIEW(drawInstantaneousRateView, advanceInstantaneousRateTab, clearInstantaneousRate, playVoiceInstantaneousRate),
     MEASUREMENT_VIEW(drawAverageRateView, advanceAverageRateTab, clearAverageRate, playVoiceAverageRate),
-    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, clearCumulativeDose, playVoiceCumulativeDose),
+    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearAlertView, playVoiceCumulativeDose),
 #if defined(EMFMETER)
     MEASUREMENT_VIEW(drawElectricFieldView, advanceElectricFieldTab, clearElectricField, NULL),
     MEASUREMENT_VIEW(drawMagneticFieldView, advanceMagneticFieldTab, clearMagneticField, NULL),
 #endif
-    MEASUREMENT_VIEW(drawHistoryView, advanceHistoryTab, NULL, playVoiceInstantaneousRate),
 };
 
 static_assert(ARRAY_SIZE(measurementViews) == MEASUREMENTS_VIEW_NUM,
               "measurementViews must match MeasurementView");
 
-static void setMeasurementViewSelect(MeasurementView index);
+// First view of each app, followed by the end of the last one
+static const uint8_t measurementAppViews[] = {
+    MEASUREMENTS_VIEW_INSTANTANEOUS_RATE,
+#if defined(EMFMETER)
+    MEASUREMENTS_VIEW_ELECTRIC_FIELD,
+#endif
+    MEASUREMENTS_VIEW_NUM,
+};
+
+static_assert(ARRAY_SIZE(measurementAppViews) == (MEASUREMENTS_APP_NUM + 1),
+              "measurementAppViews must match MeasurementApp");
+
+static void setMeasurementViewSelect(MeasurementApp app, MeasurementView index);
 
 void resetMeasurements(void)
 {
-    measurements.viewIndex = MEASUREMENTS_VIEW_INSTANTANEOUS_RATE;
+    measurements.app = MEASUREMENTS_APP_RADIATION;
+    memset(measurements.viewIndex, 0, sizeof(measurements.viewIndex));
 
     resetPulses();
 
@@ -130,6 +152,9 @@ void setMeasurementsEnabled(bool value)
     measurements.enabled = value;
 
     setTubeHVEnabled(value);
+#if defined(APP_INTERVALS)
+    startIntervals();
+#endif
 
     updateMeasurementsDevices();
 
@@ -193,14 +218,14 @@ void updateMeasurements(void)
     if (!isDisplayEnabled() && measurements.alertPending)
     {
         if (getInstantaneousRateAlertLevel())
-            setMeasurementViewSelect(MEASUREMENTS_VIEW_INSTANTANEOUS_RATE);
+            setMeasurementViewSelect(MEASUREMENTS_APP_RADIATION, MEASUREMENTS_VIEW_INSTANTANEOUS_RATE);
         else if (getCumulativeDoseAlertLevel())
-            setMeasurementViewSelect(MEASUREMENTS_VIEW_CUMULATIVE_DOSE);
+            setMeasurementViewSelect(MEASUREMENTS_APP_RADIATION, MEASUREMENTS_VIEW_CUMULATIVE_DOSE);
 #if defined(EMFMETER)
         else if (getElectricFieldAlertLevel())
-            setMeasurementViewSelect(MEASUREMENTS_VIEW_ELECTRIC_FIELD);
+            setMeasurementViewSelect(MEASUREMENTS_APP_EMF_METER, MEASUREMENTS_VIEW_ELECTRIC_FIELD);
         else if (getMagneticFieldAlertLevel())
-            setMeasurementViewSelect(MEASUREMENTS_VIEW_MAGNETIC_FIELD);
+            setMeasurementViewSelect(MEASUREMENTS_APP_EMF_METER, MEASUREMENTS_VIEW_MAGNETIC_FIELD);
 #endif
     }
 }
@@ -315,6 +340,14 @@ uint32_t getNextMeasurementTab(uint32_t tab, uint32_t tabNum)
     return (tab < tabNum) ? tab : 0;
 }
 
+uint32_t getAdjacentMeasurementTab(uint32_t tab, uint32_t tabNum, ViewEvent event)
+{
+    if (event == EVENT_KEY_UP)
+        return (tab ? tab : tabNum) - 1;
+
+    return getNextMeasurementTab(tab, tabNum);
+}
+
 uint32_t updateMeasurementAlertTab(uint32_t tab, uint32_t alertTab, bool alertTriggered, bool alertActive)
 {
     if (alertTriggered)
@@ -372,6 +405,19 @@ void drawMeasurementInfoValue(const char *keyString, float value, const Unit *un
     drawMeasurementInfo(keyString, valueString, unitString, style);
 }
 
+#if defined(EMFMETER)
+void drawMeasurementInfoRowValue(uint32_t row, const char *keyString, float value, const Unit *unit, int32_t minMetricPrefixIndex, AlertLevel alertLevel)
+{
+    char valueString[32];
+    char unitString[32];
+    strclr(valueString);
+    strcpy(unitString, " ");
+    buildValueString(valueString, unitString, value, unit, minMetricPrefixIndex);
+
+    drawMeasurementInfoRow(row, keyString, valueString, unitString, getAlertMeasurementStyle(alertLevel));
+}
+#endif
+
 void drawMeasurementInfoTime(const char *keyString, uint32_t time, MeasurementStyle style)
 {
     char valueString[32];
@@ -395,9 +441,16 @@ const char *buildAlertMenuOption(menu_size_t index, float value, const Unit *uni
     return menuOption;
 }
 
-static void setMeasurementViewSelect(MeasurementView index)
+static void setMeasurementViewSelect(MeasurementApp app, MeasurementView index)
 {
-    measurements.viewIndex = index;
+    measurements.app = app;
+    measurements.viewIndex[app] = index - measurementAppViews[app];
+
+#if defined(EMFMETER)
+    // Opened by an alert, not from the app list
+    if (app == MEASUREMENTS_APP_EMF_METER)
+        selectApp(APPS_MENU_EMFMETER);
+#endif
 
     setMeasurementView();
 }
@@ -411,56 +464,30 @@ void setMeasurementView(void)
     showView(onMeasurementViewEvent);
 }
 
-static void onMeasurementViewEvent(ViewEvent event)
+void showRadiationView(void)
 {
-    const MeasurementViewHandlers *view = &measurementViews[measurements.viewIndex];
+    measurements.app = MEASUREMENTS_APP_RADIATION;
 
+    setMeasurementView();
+}
+
+#if defined(EMFMETER)
+void showEMFMeterView(void)
+{
+    measurements.app = MEASUREMENTS_APP_EMF_METER;
+
+    setMeasurementView();
+}
+#endif
+
+void onMeasurementAppEvent(ViewEvent event)
+{
     switch (event)
     {
-    case EVENT_KEY_SELECT:
-        if (!isLockModeEnabled())
-        {
-            measurements.soundIconActive = false;
-
-            setKeyboardMode(KEYBOARD_MODE_MENU);
-
-            showSettingsMenu();
-        }
-
-        break;
-
-    case EVENT_KEY_UP:
-        measurements.viewIndex = (measurements.viewIndex ? measurements.viewIndex : MEASUREMENTS_VIEW_NUM) - 1;
-
-        setMeasurementView();
-
-        break;
-
-    case EVENT_KEY_DOWN:
-        measurements.viewIndex = getNextMeasurementTab(measurements.viewIndex, MEASUREMENTS_VIEW_NUM);
-
-        setMeasurementView();
-
-        break;
-
     case EVENT_KEY_BACK:
-        view->onBack();
+        measurements.soundIconActive = false;
 
-        requestViewUpdate();
-
-        break;
-
-    case EVENT_KEY_RESET:
-        if (measurements.alertPending)
-            measurements.alertPending = false;
-        else if (!isLockModeEnabled() && view->onReset)
-        {
-            triggerVibration();
-
-            view->onReset();
-
-            requestViewUpdate();
-        }
+        showAppsMenu();
 
         break;
 
@@ -474,6 +501,54 @@ static void onMeasurementViewEvent(ViewEvent event)
 #endif
 
         triggerVibration();
+
+        break;
+
+    default:
+        break;
+    }
+}
+
+static void onMeasurementViewEvent(ViewEvent event)
+{
+    MeasurementApp app = measurements.app;
+    uint32_t firstView = measurementAppViews[app];
+    uint32_t viewIndex = measurements.viewIndex[app];
+    const MeasurementViewHandlers *view = &measurementViews[firstView + viewIndex];
+
+    // Radiation is the home screen, with nothing to go back to: Select opens
+    // the app list, and Back does what Select does in the other apps
+    if (app == MEASUREMENTS_APP_RADIATION)
+    {
+        if (event == EVENT_KEY_SELECT)
+            event = EVENT_KEY_BACK;
+        else if (event == EVENT_KEY_BACK)
+            event = EVENT_KEY_SELECT;
+    }
+
+    switch (event)
+    {
+    case EVENT_KEY_SELECT:
+        view->onSelect();
+
+        requestViewUpdate();
+
+        break;
+
+    case EVENT_KEY_UP:
+    case EVENT_KEY_DOWN:
+        measurements.viewIndex[app] = getAdjacentMeasurementTab(viewIndex, measurementAppViews[app + 1] - firstView, event);
+
+        requestViewUpdate();
+
+        break;
+
+    case EVENT_KEY_RESET:
+        triggerVibration();
+
+        view->onReset();
+
+        requestViewUpdate();
 
         break;
 
@@ -491,6 +566,8 @@ static void onMeasurementViewEvent(ViewEvent event)
         break;
 
     default:
+        onMeasurementAppEvent(event);
+
         break;
     }
 }

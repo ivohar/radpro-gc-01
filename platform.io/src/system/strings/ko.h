@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "성공\n\n데이터 로그가 초기화되었습니다."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "선량을 초기화하시겠습니까?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "순간"
 #define STRING_AVERAGE "평균"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1개월"
 #define STRING_HISTORY_1_YEAR "1년"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF 측정기"
+#define STRING_CLOUD_CHAMBER "안개상자"
+#define STRING_INTERVALS "간격"
+
 // Settings menu items
 #define STRING_SETTINGS "설정"
 #define STRING_PULSES "펄스"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "날짜 및 시간"
 #define STRING_POWER "전원"
 #define STRING_RANDOM_GENERATOR "난수 생성기"
-#define STRING_GAME "게임"
+#define STRING_GAME "체스"
 #define STRING_STATISTICS "통계"
 #define STRING_DATAMODE "데이터 모드"
 

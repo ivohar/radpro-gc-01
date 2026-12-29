@@ -1,9 +1,23 @@
 # Releases
 
-## 3.3
+## 4.0
 
+* Rad Pro is now organized into **apps**: History, Intervals, EMF meter (FNIRSI GC-03), Cloud chamber, Random generator, Chess, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
+* Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
+* Added the **Intervals** app, which shows how much time passes between pulses, from 10 µs to 100 s.
+* **The controls are now the same everywhere**: the arrow keys change views, **Select** selects, **Back** goes back (in the measurement screens, it switches the secondary value), and holding **Back** resets the measurement. In History, the arrow keys change the time period.
+* Alerts can now be dismissed in any app, by holding **Back**.
+* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.
+* On color displays, secondary values are now also colored when they are in alert.
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
+* Added **Background radiation** dose units (BG and BGd), which show how many times natural background you are measuring: 1 BG = 0.10 µSv/h, and 1 BGd = 2.4 µSv, one day at 1 BG. Voice reads only the number.
+* The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
+* When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
+* Resetting the cumulative dose now asks for confirmation.
+* GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
+* FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
+* Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
 * Improved the **Korean** translation.
 * Updated **mcu-renderer** to 1.0.21.
 

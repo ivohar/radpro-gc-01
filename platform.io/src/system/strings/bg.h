@@ -36,8 +36,11 @@
 #define STRING_RH "Р/ч"
 #define STRING_CPM "имп/м"
 #define STRING_CPS "имп/с"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "(имп/м)/(мкСв/ч)"
 #define STRING_MICROSECONDS "мкс"
+#define STRING_SECONDS "с"
 #define STRING_KHZ "кХц"
 #define STRING_VOLT_UNIT "В"
 #define STRING_VOLT_PER_METER_UNIT "В/м"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "УСПЕХ\n\nДневникът с данни е нулиран."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Нулиране на дозата?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Моментно"
 #define STRING_AVERAGE "Средно"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 мес"
 #define STRING_HISTORY_1_YEAR "1 г"
 
+// Apps menu items
+#define STRING_EMF_METER "ЕМП метър"
+#define STRING_CLOUD_CHAMBER "Мъглинна камера"
+#define STRING_INTERVALS "Интервали"
+
 // Settings menu items
 #define STRING_SETTINGS "Настройки"
 #define STRING_PULSES "Импулси"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Дата и час"
 #define STRING_POWER "Захранване"
 #define STRING_RANDOM_GENERATOR "Случаен генератор"
-#define STRING_GAME "Игра"
+#define STRING_GAME "Шах"
 #define STRING_STATISTICS "Статистика"
 #define STRING_DATAMODE "Режим на данни"
 

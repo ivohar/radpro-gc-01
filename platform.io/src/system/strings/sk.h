@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ÚSPECH\n\nDátový záznam bol vynulovaný."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Vynulovať dávku?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Okamžité"
 #define STRING_AVERAGE "Priemer"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 r"
 
+// Apps menu items
+#define STRING_EMF_METER "Merač EMF"
+#define STRING_CLOUD_CHAMBER "Hmlová komora"
+#define STRING_INTERVALS "Intervaly"
+
 // Settings menu items
 #define STRING_SETTINGS "Nastavenia"
 #define STRING_PULSES "Impulzy"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Dátum a čas"
 #define STRING_POWER "Napájanie"
 #define STRING_RANDOM_GENERATOR "Generátor náhodných čísel"
-#define STRING_GAME "Hra"
+#define STRING_GAME "Šach"
 #define STRING_STATISTICS "Štatistiky"
 #define STRING_DATAMODE "Dátový režim"
 

@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "THÀNH CÔNG\n\nNhật ký dữ liệu đã được đặt lại."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Đặt lại liều?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Tức thời"
 #define STRING_AVERAGE "Trung bình"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 tháng"
 #define STRING_HISTORY_1_YEAR "1 năm"
 
+// Apps menu items
+#define STRING_EMF_METER "Máy đo EMF"
+#define STRING_CLOUD_CHAMBER "Buồng sương"
+#define STRING_INTERVALS "Khoảng cách"
+
 // Settings menu items
 #define STRING_SETTINGS "Cài đặt"
 #define STRING_PULSES "Xung"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Ngày và giờ"
 #define STRING_POWER "Nguồn"
 #define STRING_RANDOM_GENERATOR "Tạo số ngẫu nhiên"
-#define STRING_GAME "Trò chơi"
+#define STRING_GAME "Cờ vua"
 #define STRING_STATISTICS "Thống kê"
 #define STRING_DATAMODE "Chế độ dữ liệu"
 

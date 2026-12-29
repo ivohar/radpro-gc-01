@@ -116,7 +116,7 @@ static const mr_color_t displayColors[][4] = {
     // Instrument enhanced tertiary alarm
 {mr_get_color(0xFFB1AA), mr_get_color(0x7A020A), mr_get_color(0x7B0000), mr_get_color(0xF8F498)},
 
-#if defined(GAME)
+#if defined(APP_CHESS)
     // Selected enabled background [game square selected]
 {mr_get_color(0x40658F), mr_get_color(0x4C6C9A), mr_get_color(0x4B7667), mr_get_color(0x685058)},
 
@@ -131,6 +131,14 @@ static const mr_color_t displayColors[][4] = {
 
     // Game piece white
 {mr_get_color(0xFFFFFF), mr_get_color(0xFFFFFF), mr_get_color(0xD39387), mr_get_color(0xF8FCF8)},
+#endif
+
+#if defined(APP_CLOUDCHAMBER)
+    // Cloud chamber background: always black
+{mr_get_color(0x000000), mr_get_color(0x000000), mr_get_color(0x000000), mr_get_color(0x000000)},
+
+    // Cloud chamber track (night: instrument enhanced secondary)
+{mr_get_color(0xC8D6E4), mr_get_color(0xE0E8F0), mr_get_color(0x6E938C), mr_get_color(0x00A080)},
 #endif
 };
 #else
@@ -272,7 +280,7 @@ static const mr_color_t displayColors[][3] = {
      mr_get_color(0x7A020A),
      mr_get_color(0x460000)},
 
-#if defined(GAME)
+#if defined(APP_CHESS)
     // Selected enabled background [game square selected]
     {mr_get_color(0x2d548b),
      mr_get_color(0x4c6c9a),
@@ -297,6 +305,18 @@ static const mr_color_t displayColors[][3] = {
     {mr_get_color(0xffffff),
      mr_get_color(0xffffff),
      mr_get_color(0xeaa75e)},
+#endif
+
+#if defined(APP_CLOUDCHAMBER)
+    // Cloud chamber background: always black
+    {mr_get_color(0x000000),
+     mr_get_color(0x000000),
+     mr_get_color(0x000000)},
+
+    // Cloud chamber track (night: instrument enhanced secondary)
+    {mr_get_color(0xe0e8f0),
+     mr_get_color(0xe0e8f0),
+     mr_get_color(0x38a784)},
 #endif
 };
 #endif
@@ -631,11 +651,11 @@ void setupBatteryIcon(char *text)
     setStrokeColor(colorIndex);
 }
 
-void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, bool isHold)
+void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, ColorIndex valueColor)
 {
     mr_rectangle_t partialRectangle = *rectangle;
     partialRectangle.width = offset->x + getTextWidth(valueString);
-    setStrokeColor(isHold ? COLOR_ELEMENT_ACTIVE : COLOR_INSTRUMENT_ENHANCED_SECONDARY);
+    setStrokeColor(valueColor);
     drawText(valueString, &partialRectangle, offset);
 
     partialRectangle.x += partialRectangle.width;
