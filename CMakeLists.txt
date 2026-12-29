@@ -560,6 +560,35 @@ elseif(RADPRO_BOARD STREQUAL "gq-gmc800_landscape")
     )
 endif()
 
+# The remaining boards run from the start of flash and use the stock ST linker
+# script for their MCU (the one PlatformIO selects automatically).
+if(NOT RADPRO_BOARD_LINKER_SCRIPT)
+    if(RADPRO_BOARD STREQUAL "fs2011-stm32f051c8" OR RADPRO_BOARD STREQUAL "fs2011-gd32f150c8")
+        set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/stm32f051c8.ld")
+    elseif(RADPRO_BOARD STREQUAL "fs2011-gd32f103c8")
+        set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/stm32f103c8.ld")
+    elseif(RADPRO_BOARD MATCHES "^bosean-fs(600|1000)$")
+        set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/stm32g070cb.ld")
+    elseif(RADPRO_BOARD MATCHES "^bosean-fs5000")
+        set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/stm32l431rc.ld")
+    elseif(RADPRO_BOARD MATCHES "^gq-gmc800")
+        set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/stm32f103rc.ld")
+    else()
+        message(FATAL_ERROR "No linker script configured for board ${RADPRO_BOARD}")
+    endif()
+endif()
+
+# Flash address of the firmware, shown in the build summary
+set(RADPRO_FIRMWARE_BASE "")
+foreach(_define IN LISTS RADPRO_BOARD_DEFINES)
+    if(_define MATCHES "^FIRMWARE_BASE=(.+)$")
+        set(RADPRO_FIRMWARE_BASE "${CMAKE_MATCH_1}")
+    endif()
+endforeach()
+if(NOT RADPRO_FIRMWARE_BASE)
+    message(FATAL_ERROR "No FIRMWARE_BASE defined for board ${RADPRO_BOARD}")
+endif()
+
 # Set up CPU-specific compile options
 set(RADPRO_BOARD_COMPILE_OPTIONS "")
 if(RADPRO_BOARD_CPU)
@@ -855,14 +884,12 @@ target_link_options(radpro PRIVATE
     ${RADPRO_BOARD_LINK_OPTIONS}
 )
 
-# Set linker script if specified
-if(RADPRO_BOARD_LINKER_SCRIPT)
-    if(NOT EXISTS "${RADPRO_BOARD_LINKER_SCRIPT}")
-        message(FATAL_ERROR "Linker script not found: ${RADPRO_BOARD_LINKER_SCRIPT}")
-    endif()
-    target_link_options(radpro PRIVATE "-T${RADPRO_BOARD_LINKER_SCRIPT}")
-    set_target_properties(radpro PROPERTIES LINK_DEPENDS "${RADPRO_BOARD_LINKER_SCRIPT}")
+# Set linker script
+if(NOT EXISTS "${RADPRO_BOARD_LINKER_SCRIPT}")
+    message(FATAL_ERROR "Linker script not found: ${RADPRO_BOARD_LINKER_SCRIPT}")
 endif()
+target_link_options(radpro PRIVATE "-T${RADPRO_BOARD_LINKER_SCRIPT}")
+set_target_properties(radpro PROPERTIES LINK_DEPENDS "${RADPRO_BOARD_LINKER_SCRIPT}")
 
 # ============================================================================
 # Post-Build Steps
@@ -918,7 +945,7 @@ add_custom_command(TARGET radpro POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E echo "  radpro.map (Linker map)"
     COMMAND ${CMAKE_COMMAND} -E echo ""
     COMMAND ${CMAKE_COMMAND} -E echo "Flash with:"
-    COMMAND ${CMAKE_COMMAND} -E echo "  st-flash write ${RADPRO_BOARD}.bin 0x08004000"
+    COMMAND ${CMAKE_COMMAND} -E echo "  st-flash write ${RADPRO_BOARD}.bin ${RADPRO_FIRMWARE_BASE}"
     COMMAND ${CMAKE_COMMAND} -E echo "========================================="
     COMMENT "Build summary"
 )
@@ -944,6 +971,7 @@ message("  Lang/font from:  ${RADPRO_LANGUAGE_CONFIG_SOURCE}")
 message("  CPU:             ${RADPRO_BOARD_CPU}")
 message("  F_CPU:           ${RADPRO_BOARD_F_CPU}")
 message("  Linker script:   ${RADPRO_BOARD_LINKER_SCRIPT}")
+message("  Flash address:   ${RADPRO_FIRMWARE_BASE}")
 message("  USB enabled:     ${RADPRO_INCLUDE_USB}")
 list(LENGTH RADPRO_C_SOURCES _c_count)
 list(LENGTH RADPRO_LIB_SOURCES _lib_count)
