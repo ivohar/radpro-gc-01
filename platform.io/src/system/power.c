@@ -375,13 +375,13 @@ void updatePowerState(void)
         {
             power.batteryLowCount = 0;
             powerOffWithBatteryIndicator(true);
+            // After saving: the extra load may bring the battery down
+            triggerAndWaitForLowBatteryAlert();
         }
     }
     else
+    {
         power.batteryLowCount = 0;
-
-        // After saving: the extra load may bring the battery down
-        triggerAndWaitForLowBatteryAlert();
     }
 
     // USB connected: wake the display (powered off: show the battery
