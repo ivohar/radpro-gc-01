@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCESSO\n\nIl registro dati è stato ripristinato."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Ripristinare la dose?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Istantaneo"
 #define STRING_AVERAGE "Medio"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 a"
 
+// Apps menu items
+#define STRING_EMF_METER "Misuratore EMF"
+#define STRING_CLOUD_CHAMBER "Camera a nebbia"
+#define STRING_INTERVALS "Intervalli"
+
 // Settings menu items
 #define STRING_SETTINGS "Impostazioni"
 #define STRING_PULSES "Impulsi"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Data e ora"
 #define STRING_POWER "Alimentazione"
 #define STRING_RANDOM_GENERATOR "Generatore casuale"
-#define STRING_GAME "Gioco"
+#define STRING_GAME "Scacchi"
 #define STRING_STATISTICS "Statistiche"
 #define STRING_DATAMODE "Modalità dati"
 

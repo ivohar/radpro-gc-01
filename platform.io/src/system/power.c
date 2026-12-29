@@ -24,6 +24,7 @@
 #include "../system/power.h"
 #include "../system/settings.h"
 #include "../system/system.h"
+#include "../ui/apps.h"
 #include "../ui/menu.h"
 #include "../ui/system.h"
 
@@ -133,7 +134,7 @@ static void onPowerOnViewEvent(ViewEvent event)
             setMeasurementsEnabled(true);
             startDatalog();
             sleep(500);
-            setMeasurementView();
+            showRadiationView();
         }
 
         break;
@@ -178,6 +179,7 @@ void powerOn(void)
 
     setPowerEnabled(true);
 
+    resetApps();
     resetPower();
     resetSettings();
     resetMeasurements();
@@ -188,8 +190,10 @@ void powerOn(void)
     resetSound();
 #endif
     resetRTC();
+#if defined(APP_RNG)
     resetRNG();
-#if defined(GAME)
+#endif
+#if defined(APP_CHESS)
     resetGame();
 #endif
 
@@ -265,7 +269,7 @@ static void onPowerOffViewEvent(ViewEvent event)
 
 static void powerOffWithBatteryIndicator(bool batteryIndicator)
 {
-#if defined(GAME)
+#if defined(APP_CHESS)
     stopGameSearch();
 #endif
 
@@ -371,10 +375,14 @@ void updatePowerState(void)
         {
             power.batteryLowCount = 0;
             powerOffWithBatteryIndicator(true);
+            // After saving: the extra load may bring the battery down
+            triggerAndWaitForLowBatteryAlert();
         }
     }
     else
+    {
         power.batteryLowCount = 0;
+    }
 
     // USB connected: wake the display (powered off: show the battery
     // indicator, which also enables power for the display)

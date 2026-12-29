@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "USPJEH\n\nDnevnik podataka je resetiran."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Resetirati dozu?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Trenutno"
 #define STRING_AVERAGE "Prosjek"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 mj"
 #define STRING_HISTORY_1_YEAR "1 g"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF mjerač"
+#define STRING_CLOUD_CHAMBER "Maglena komora"
+#define STRING_INTERVALS "Intervali"
+
 // Settings menu items
 #define STRING_SETTINGS "Postavke"
 #define STRING_PULSES "Impulsi"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Datum i vrijeme"
 #define STRING_POWER "Napajanje"
 #define STRING_RANDOM_GENERATOR "Slučajni generator"
-#define STRING_GAME "Igra"
+#define STRING_GAME "Šah"
 #define STRING_STATISTICS "Statistika"
 #define STRING_DATAMODE "Način podataka"
 

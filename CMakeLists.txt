@@ -160,7 +160,10 @@ if(RADPRO_SIMULATOR)
         BUZZER
         VIBRATOR
         PULSE_LED
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
     set(RADPRO_SIM_INCLUDE_DIRS
         "${RADPRO_SOURCE_DIR}/src"
@@ -347,6 +350,8 @@ if(RADPRO_BOARD STREQUAL "fnirsi-gc01_ch32f103r8")
         VIBRATOR
         PULSE_LED
         DISPLAY_EXTRA_COLOR_SCHEMES
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
     )
     set(RADPRO_INCLUDE_USB TRUE)
     set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/gc01.ld")
@@ -367,7 +372,10 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc01_apm32f103rb")
         VIBRATOR
         PULSE_LED
         TUBE_DEFAULT_HVPROFILE_IN_FLASH
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
     set(RADPRO_INCLUDE_USB TRUE)
     set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/gc01.ld")
@@ -391,7 +399,10 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc03")
         PULSE_LED
         ALERT_LED
         LED_MULTIPLEX
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
     set(RADPRO_INCLUDE_USB TRUE)
     set(RADPRO_BOARD_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/gc03.ld")
@@ -409,7 +420,10 @@ elseif(RADPRO_BOARD STREQUAL "fs2011-stm32f051c8" OR RADPRO_BOARD STREQUAL "fs20
         BUZZER
         VIBRATOR
         DATA_MODE
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
 elseif(RADPRO_BOARD STREQUAL "bosean-fs600")
     list(APPEND RADPRO_BOARD_DEFINES
@@ -427,7 +441,10 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs600")
         DISPLAY_MONOCHROME
         BUZZER
         PULSE_LED
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
 elseif(RADPRO_BOARD STREQUAL "bosean-fs1000")
     list(APPEND RADPRO_BOARD_DEFINES
@@ -444,7 +461,10 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs1000")
         DISPLAY_MONOCHROME
         BUZZER
         PULSE_LED
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
     )
 elseif(RADPRO_BOARD STREQUAL "bosean-fs5000")
     list(APPEND RADPRO_BOARD_DEFINES
@@ -462,7 +482,10 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs5000")
         VIBRATOR
         PULSE_LED
         ALERT_LED
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
         DISPLAY_240X320
     )
 elseif(RADPRO_BOARD STREQUAL "bosean-fs5000_landscape")
@@ -481,7 +504,10 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs5000_landscape")
         VIBRATOR
         PULSE_LED
         ALERT_LED
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
         DISPLAY_320X240
     )
 elseif(RADPRO_BOARD STREQUAL "gq-gmc800")
@@ -502,7 +528,10 @@ elseif(RADPRO_BOARD STREQUAL "gq-gmc800")
         PULSESOUND_ENABLE
         VOICE
         VIBRATOR
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
         DISPLAY_240X320
     )
 elseif(RADPRO_BOARD STREQUAL "gq-gmc800_landscape")
@@ -523,7 +552,10 @@ elseif(RADPRO_BOARD STREQUAL "gq-gmc800_landscape")
         PULSESOUND_ENABLE
         VOICE
         VIBRATOR
-        GAME
+        APP_CLOUDCHAMBER
+        APP_INTERVALS
+        APP_RNG
+        APP_CHESS
         DISPLAY_320X240
     )
 endif()

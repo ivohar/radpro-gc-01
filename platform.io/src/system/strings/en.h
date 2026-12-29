@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCESS\n\nData log has been reset."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Reset dose?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Instantaneous"
 #define STRING_AVERAGE "Average"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 mo"
 #define STRING_HISTORY_1_YEAR "1 y"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF meter"
+#define STRING_CLOUD_CHAMBER "Cloud chamber"
+#define STRING_INTERVALS "Intervals"
+
 // Settings menu items
 #define STRING_SETTINGS "Settings"
 #define STRING_PULSES "Pulses"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Date and time"
 #define STRING_POWER "Power"
 #define STRING_RANDOM_GENERATOR "Random generator"
-#define STRING_GAME "Game"
+#define STRING_GAME "Chess"
 #define STRING_STATISTICS "Statistics"
 #define STRING_DATAMODE "Data mode"
 

@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUCCES\n\nDataloggen er nulstillet."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Nulstil dosis?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Øjeblikkelig"
 #define STRING_AVERAGE "Gennemsnit"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 m"
 #define STRING_HISTORY_1_YEAR "1 å"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF-måler"
+#define STRING_CLOUD_CHAMBER "Tågekammer"
+#define STRING_INTERVALS "Intervaller"
+
 // Settings menu items
 #define STRING_SETTINGS "Indstillinger"
 #define STRING_PULSES "Impulser"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Dato og tid"
 #define STRING_POWER "Strøm"
 #define STRING_RANDOM_GENERATOR "Tilfældsgenerator"
-#define STRING_GAME "Spil"
+#define STRING_GAME "Skak"
 #define STRING_STATISTICS "Statistik"
 #define STRING_DATAMODE "Datatilstand"
 

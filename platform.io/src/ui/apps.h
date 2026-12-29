@@ -1,0 +1,43 @@
+/*
+ * Rad Pro
+ * UI apps
+ *
+ * (C) 2022-2026 Gissio
+ *
+ * License: MIT
+ */
+
+#if !defined(UI_APPS_H)
+#define UI_APPS_H
+
+typedef enum
+{
+    APPS_MENU_HISTORY,
+#if defined(APP_INTERVALS)
+    APPS_MENU_INTERVALS,
+#endif
+#if defined(EMFMETER)
+    APPS_MENU_EMFMETER,
+#endif
+#if defined(APP_CLOUDCHAMBER)
+    APPS_MENU_CLOUDCHAMBER,
+#endif
+#if defined(APP_RNG)
+    APPS_MENU_RNG,
+#endif
+#if defined(APP_CHESS)
+    APPS_MENU_CHESS,
+#endif
+    APPS_MENU_STATISTICS,
+    APPS_MENU_SETTINGS,
+
+    APPS_MENU_NUM,
+} App;
+
+void resetApps(void);
+
+void selectApp(App app);
+
+void showAppsMenu(void);
+
+#endif

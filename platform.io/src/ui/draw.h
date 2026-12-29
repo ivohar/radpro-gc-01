@@ -56,12 +56,17 @@ typedef enum
     COLOR_INSTRUMENT_ENHANCED_SECONDARY_ALARM,
     COLOR_INSTRUMENT_ENHANCED_TERTIARY_ALARM,
 
-#if defined(GAME)
+#if defined(APP_CHESS) || defined(DISPLAY_MONOCHROME)
     COLOR_SELECTED_ENABLED_BACKGROUND,
     COLOR_GAME_SQUARE_BLACK,
     COLOR_GAME_SQUARE_WHITE,
     COLOR_GAME_PIECE_BLACK,
     COLOR_GAME_PIECE_WHITE,
+#endif
+
+#if defined(APP_CLOUDCHAMBER) && defined(DISPLAY_COLOR)
+    COLOR_CLOUDCHAMBER_BACKGROUND,
+    COLOR_CLOUDCHAMBER_TRACK,
 #endif
 } ColorIndex;
 
@@ -211,6 +216,6 @@ void drawRowRight(const char *text, mr_rectangle_t *rectangle, int16_t padding);
 
 void setupBatteryIcon(char *text);
 
-void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, bool isHold);
+void drawValueAndUnit(const char *valueString, const char *unitString, const mr_rectangle_t *rectangle, const mr_point_t *offset, ColorIndex valueColor);
 
 #endif

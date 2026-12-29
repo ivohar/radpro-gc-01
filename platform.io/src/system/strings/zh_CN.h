@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "成功\n\n数据\t记录\t已重置。"
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "重置\t剂量？"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "瞬时"
 #define STRING_AVERAGE "平均"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1个月"
 #define STRING_HISTORY_1_YEAR "1年"
 
+// Apps menu items
+#define STRING_EMF_METER "电磁场测量"
+#define STRING_CLOUD_CHAMBER "云室"
+#define STRING_INTERVALS "间隔"
+
 // Settings menu items
 #define STRING_SETTINGS "设置"
 #define STRING_PULSES "脉冲"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "日期时间"
 #define STRING_POWER "电源"
 #define STRING_RANDOM_GENERATOR "随机生成"
-#define STRING_GAME "游戏"
+#define STRING_GAME "国际象棋"
 #define STRING_STATISTICS "统计"
 #define STRING_DATAMODE "数据模式"
 

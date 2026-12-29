@@ -52,17 +52,31 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 
 ## 2. Using the Device
 
-### 2.1 The Main Screen
+### 2.1 Apps
 
-The main screen is your primary workspace. It provides:
+<img src="img/view-apps.png" alt="App list" width="320px"/>
 
-* Instantaneous rate
-* Average rate
-* Cumulative dose
-* History
-* Electric and magnetic field strength (if supported)
+The home screen, **Radiation**, shows the instantaneous rate, the average rate and the cumulative dose. Everything else is organized into apps:
 
-**Note:** To reset the average rate and cumulative dose, refer to the device installation instructions.
+* **History:** radiation levels over time
+* **Intervals** (if supported): how much time passes between pulses
+* **EMF meter** (if supported): electric and magnetic field strength
+* **Cloud chamber** (if supported): a track on the screen for every detected pulse
+* **Random generator** (if supported): random numbers from radioactive decay
+* **Chess** (if supported): play against the device
+* **Statistics:** tube and device information
+* **Settings**
+
+Press **Select** in the home screen to open the app list. **Back** returns from an app to the list, and from the list to the home screen. The list wraps around: from the first app, the up arrow goes straight to **Settings**.
+
+The controls work the same everywhere:
+
+* The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
+* **Select** opens the selected item, and **Back** goes back.
+* In the home screen, **Back** switches the secondary value. In the **EMF meter** app, **Select** does.
+* **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.
+
+**Note:** To find these keys on your device, refer to the device installation instructions.
 
 ### 2.2 Visual Bar
 
@@ -97,15 +111,31 @@ These views help you:
 
 Like the visual bar, history plots use a **logarithmic scale**.
 
-### 2.4 Lock Mode
+### 2.4 Intervals Screen
+
+<img src="img/view-intervals.png" alt="Intervals screen" width="320px"/>
+
+Shows how much time passes between one pulse and the next:
+
+* Each bar covers intervals up to twice as long as the previous one, from 10 µs (left) to 100 s (right)
+* The height of a bar shows how many intervals of that length were counted
+* Both axes use a **logarithmic scale**
+
+Radioactive decay is random, so the bars form a single hump. Its peak is close to the average interval, and moves to the left as the radiation level rises.
+
+Rad Pro records the intervals from power-on, also while you use other apps. Hold **Back** to start over.
+
+### 2.5 Lock Mode
 
 <img src="img/view-lock.png" alt="Lock mode" width="320px"/>
 
 **Lock mode** prevents accidental input while the device is being carried or handled.
 
-* Disables configuration controls
-* Keeps measurement screens accessible
+* Shows the essentials on a single screen: the instantaneous rate and the cumulative dose, plus the electric (E) and magnetic (M) fields on devices with an EMF meter
+* Shows a padlock in the title bar, which alternates with the bell during an alert
+* Ignores all keys, except to wake up the display, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
 * Requires a key combination to lock and unlock
+* Unlocking returns to the app you were using
 
 **Note:** To toggle lock mode, refer to the device installation instructions.
 
@@ -173,7 +203,7 @@ You can configure:
 
 * Averaging intervals
 * Tube sensitivity (calibration)
-* Units (µSv/h, CPM, etc.)
+* Units (µSv/h, CPM, times background, etc.)
 
 ### 5.2 Alerts
 

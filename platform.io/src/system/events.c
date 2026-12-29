@@ -47,6 +47,9 @@
 #define POWERON_BUZZER_TICKS ((uint32_t)(0.100 * SYSTICK_FREQUENCY))
 #define POWERON_VIBRATION_TICKS ((uint32_t)(0.150 * SYSTICK_FREQUENCY))
 
+#define LOW_BATTERY_ALERT_NUM 3
+#define LOW_BATTERY_ALERT_TICKS ((uint32_t)(0.100 * SYSTICK_FREQUENCY))
+
 #define LOCKMODE_BACKLIGHT_TICKS (10 * SYSTICK_FREQUENCY)
 
 static struct
@@ -243,7 +246,9 @@ void updateEvents(void)
     }
 
     updateDatalog();
+#if defined(APP_RNG)
     updateRNG();
+#endif
     updateView();
 }
 
@@ -512,4 +517,31 @@ void triggerAlert(bool alarm)
 void triggerNotificationAlert(void)
 {
     triggerAlertIndication(true, false);
+}
+
+void triggerAndWaitForLowBatteryAlert(void)
+{
+    for (uint32_t i = 0; i < LOW_BATTERY_ALERT_NUM; i++)
+    {
+        syncTick();
+
+        // Restart the timers: a longer measurement alert may be in progress
+#if defined(BUZZER)
+        if (settings.alertSound)
+        {
+            events.buzzerTimer = 0;
+            setBuzzerTimer(LOW_BATTERY_ALERT_TICKS, 1, settings.soundAlertVolume);
+        }
+#endif
+
+#if defined(VIBRATOR)
+        if (settings.alertVibration)
+        {
+            events.vibrationTimer = 0;
+            setVibrationTimer(LOW_BATTERY_ALERT_TICKS);
+        }
+#endif
+
+        sleep(2 * LOW_BATTERY_ALERT_TICKS);
+    }
 }

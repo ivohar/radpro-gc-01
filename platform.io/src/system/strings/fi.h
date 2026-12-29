@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "ONNISTUI\n\nDataloki on nollattu."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Nollata annos?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Hetkellinen"
 #define STRING_AVERAGE "Keskiarvo"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 kk"
 #define STRING_HISTORY_1_YEAR "1 v"
 
+// Apps menu items
+#define STRING_EMF_METER "EMF-mittari"
+#define STRING_CLOUD_CHAMBER "Sumukammio"
+#define STRING_INTERVALS "Aikavälit"
+
 // Settings menu items
 #define STRING_SETTINGS "Asetukset"
 #define STRING_PULSES "Pulssit"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Päiväys ja aika"
 #define STRING_POWER "Virta"
 #define STRING_RANDOM_GENERATOR "Satunnaisgeneraattori"
-#define STRING_GAME "Peli"
+#define STRING_GAME "Shakki"
 #define STRING_STATISTICS "Tilastot"
 #define STRING_DATAMODE "Datatila"
 

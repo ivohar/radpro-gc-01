@@ -115,10 +115,9 @@ Once installed, here are the essential controls:
 
 ### Navigation
 
-* **Press Left / Right:** Change measurement screen / navigate menus
-* **Short Hold Right:** Open settings (measurement screen) / select (menus)
-* **Press OK:** Select (menus)
-* **Short Hold Left:** Go back
+* **Press Left / Right:** Change view / navigate menus
+* **Press OK** or **Short Hold Right:** Select / open the app list
+* **Short Hold Left:** Go back / switch secondary display
 
 ### System
 
@@ -127,8 +126,7 @@ Once installed, here are the essential controls:
 
 ### Measurement Screen
 
-* **Press OK:** Switch secondary display
-* **Hold Left:** Reset measurement / dismiss alerts
+* **Long Hold Left:** Reset measurement / dismiss alerts (in any app)
 * **Hold Left + Right:** Toggle pulse sound
 
 ### Random generator

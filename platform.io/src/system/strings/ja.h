@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "成功\n\nデータログ\tが\tリセット\tされました。"
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "線量\tを\tリセット\tしますか？"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "瞬間線量率"
 #define STRING_AVERAGE "平均線量率"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1ヶ月"
 #define STRING_HISTORY_1_YEAR "1年"
 
+// Apps menu items
+#define STRING_EMF_METER "EMFメーター"
+#define STRING_CLOUD_CHAMBER "霧箱"
+#define STRING_INTERVALS "間隔"
+
 // Settings menu items
 #define STRING_SETTINGS "設定"
 #define STRING_PULSES "パルス"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "日時"
 #define STRING_POWER "電源"
 #define STRING_RANDOM_GENERATOR "乱数生成"
-#define STRING_GAME "ゲーム"
+#define STRING_GAME "チェス"
 #define STRING_STATISTICS "統計"
 #define STRING_DATAMODE "データモード"
 

@@ -36,8 +36,11 @@
 #define STRING_RH "R/h"
 #define STRING_CPM "cpm"
 #define STRING_CPS "cps"
+#define STRING_BG "BG"
+#define STRING_BGD "BGd"
 #define STRING_CPMUSVH "cpm/µSv/h"
 #define STRING_MICROSECONDS "µs"
+#define STRING_SECONDS "s"
 #define STRING_KHZ "kHz"
 #define STRING_VOLT_UNIT "V"
 #define STRING_VOLT_PER_METER_UNIT "V/m"
@@ -85,6 +88,9 @@
 // Data log reset success notification
 #define STRING_NOTIFICATION_DATALOG_RESET_SUCCESS "SUKSES\n\nLog data telah disetel ulang."
 
+// Dose reset notification
+#define STRING_NOTIFICATION_DOSE_RESET_CONFIRM "Setel ulang dosis?"
+
 // Measurements title strings
 #define STRING_INSTANTANEOUS "Seketika"
 #define STRING_AVERAGE "Rata-rata"
@@ -111,6 +117,11 @@
 #define STRING_HISTORY_1_MONTH "1 bln"
 #define STRING_HISTORY_1_YEAR "1 thn"
 
+// Apps menu items
+#define STRING_EMF_METER "Pengukur EMF"
+#define STRING_CLOUD_CHAMBER "Kamar kabut"
+#define STRING_INTERVALS "Interval"
+
 // Settings menu items
 #define STRING_SETTINGS "Pengaturan"
 #define STRING_PULSES "Pulsa"
@@ -122,7 +133,7 @@
 #define STRING_DATE_AND_TIME "Tanggal dan waktu"
 #define STRING_POWER "Daya"
 #define STRING_RANDOM_GENERATOR "Pembangkit acak"
-#define STRING_GAME "Permainan"
+#define STRING_GAME "Catur"
 #define STRING_STATISTICS "Statistik"
 #define STRING_DATAMODE "Mode data"
 

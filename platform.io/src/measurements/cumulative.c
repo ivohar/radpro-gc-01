@@ -9,6 +9,8 @@
 
 #include "../measurements/cumulative.h"
 #include "../measurements/instantaneous.h"
+#include "../measurements/measurements.h"
+#include "../peripherals/keyboard.h"
 #include "../peripherals/voice.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
@@ -110,7 +112,7 @@ void drawCumulativeDoseView(void)
     switch (cumulativeTab)
     {
     case CUMULATIVE_TAB_TIME:
-        drawMeasurementInfoTime(getString(STRING_TIME), cumulative.dose.time, style);
+        drawMeasurementInfoTime(getString(STRING_TIME), cumulative.dose.time, cumulative.alertLevel ? MEASUREMENTSTYLE_NORMAL : style);
 
         break;
 
@@ -120,7 +122,7 @@ void drawCumulativeDoseView(void)
         break;
 
     case CUMULATIVE_TAB_INSTANTANEOUS:
-        drawPulseMeasurementInfo(getString(STRING_INSTANTANEOUS), getInstantaneousRate(), settings.doseUnits, false, style);
+        drawPulseMeasurementInfo(getString(STRING_INSTANTANEOUS), getInstantaneousRate(), settings.doseUnits, false, getAlertMeasurementStyle(getInstantaneousRateAlertLevel()));
 
         break;
 
@@ -131,3 +133,38 @@ void drawCumulativeDoseView(void)
     }
 }
 
+// Cumulative dose clear alert view
+
+static void onCumulativeDoseClearAlertEvent(ViewEvent event)
+{
+    switch (event)
+    {
+    case EVENT_KEY_SELECT:
+        clearCumulativeDose();
+
+        setMeasurementView();
+
+        break;
+
+    case EVENT_KEY_BACK:
+    case EVENT_KEY_RESET:
+        setMeasurementView();
+
+        break;
+
+    case EVENT_DRAW:
+        drawNotification(getString(STRING_RESET), getString(STRING_NOTIFICATION_DOSE_RESET_CONFIRM));
+
+        break;
+
+    default:
+        break;
+    }
+}
+
+void showCumulativeDoseClearAlertView(void)
+{
+    setKeyboardMode(KEYBOARD_MODE_MENU);
+
+    showView(onCumulativeDoseClearAlertEvent);
+}
