@@ -47,7 +47,7 @@ In practice:
 While the instantaneous rate tells you "how intense right now", the dose tells you "how much over time".
 
 * Continuously accumulated during operation
-* Stored periodically to prevent data loss
+* Saved when you turn off the device: if it loses power while on, the dose accumulated since you turned it on is lost
 * Useful for tracking total exposure
 
 ## 2. Using the Device
@@ -59,11 +59,11 @@ While the instantaneous rate tells you "how intense right now", the dose tells y
 The home screen, **Radiation**, shows the instantaneous rate, the average rate and the cumulative dose. Everything else is organized into apps:
 
 * **History:** radiation levels over time
-* **Intervals** (if supported): how much time passes between pulses
+* **Cloud chamber:** a track on the screen for every detected pulse
 * **EMF meter** (if supported): electric and magnetic field strength
-* **Cloud chamber** (if supported): a track on the screen for every detected pulse
-* **Random generator** (if supported): random numbers from radioactive decay
-* **Chess** (if supported): play against the device
+* **Random generator:** random numbers from radioactive decay
+* **Chess:** play against the device
+* **Intervals:** how much time passes between pulses (see the [reference manual](reference-manual.md#intervals))
 * **Statistics:** tube and device information
 * **Settings**
 
@@ -74,7 +74,8 @@ The controls work the same everywhere:
 * The **arrow keys** change the view, or move through menus. In **History**, they change the time period.
 * **Select** opens the selected item, and **Back** goes back.
 * In the home screen, **Back** switches the secondary value. In the **EMF meter** app, **Select** does.
-* **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. The cumulative dose asks for confirmation first.
+* On the Bosean FS-1000, Bosean FS-5000, GQ GMC-800, GQ GMC-800V2 and UNI-T UT334A, the home screen is different: the **up/left** key goes to the next view, and the **down/right** key switches the secondary value. On the GQ GMC-800 and GQ GMC-800V2, **Back** turns the display off. On the Bosean FS-5000 and UNI-T UT334A, **OK** does.
+* **Holding Back** dismisses an alert, in any app. If there is no alert to dismiss, it resets the current measurement. On the Bosean FS-1000, Bosean FS-5000 and UNI-T UT334A, this takes a long hold (one second), and only resets in the home screen. The cumulative dose asks for confirmation first.
 
 **Note:** To find these keys on your device, refer to the device installation instructions.
 
@@ -111,19 +112,18 @@ These views help you:
 
 Like the visual bar, history plots use a **logarithmic scale**.
 
-### 2.4 Intervals Screen
+### 2.4 Cloud Chamber
 
-<img src="img/view-intervals.png" alt="Intervals screen" width="320px"/>
+<img src="img/view-cloud-chamber.png" alt="Cloud chamber" width="320px"/>
 
-Shows how much time passes between one pulse and the next:
+A cloud chamber is an instrument that makes ionizing radiation visible: particles leave tracks of tiny droplets that fade after a few seconds.
 
-* Each bar covers intervals up to twice as long as the previous one, from 10 µs (left) to 100 s (right)
-* The height of a bar shows how many intervals of that length were counted
-* Both axes use a **logarithmic scale**
+The **Cloud chamber** app imitates its look:
 
-Radioactive decay is random, so the bars form a single hump. Its peak is close to the average interval, and moves to the left as the radiation level rises.
-
-Rad Pro records the intervals from power-on, also while you use other apps. Hold **Back** to start over.
+* Each track is a real pulse from the Geiger tube, drawn in the second it was detected (up to 200 per second)
+* More tracks mean more radiation
+* The display stays on while you watch, whatever the display sleep setting (except **Always off**)
+* The position, direction and thickness of the tracks are decorative: a Geiger tube cannot tell where a particle came from or what kind it was
 
 ### 2.5 Lock Mode
 
@@ -133,7 +133,7 @@ Rad Pro records the intervals from power-on, also while you use other apps. Hold
 
 * Shows the essentials on a single screen: the instantaneous rate and the cumulative dose, plus the electric (E) and magnetic (M) fields on devices with an EMF meter
 * Shows a padlock in the title bar, which alternates with the bell during an alert
-* Ignores all keys, except to wake up the display, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
+* Ignores all keys, except to turn the display on and off, to dismiss alerts and, on devices with voice, to hear the instantaneous rate
 * Requires a key combination to lock and unlock
 * Unlocking returns to the app you were using
 
@@ -265,4 +265,4 @@ Keep in mind:
 * [Installation guides](../README.md#Installation) – For supported devices
 * [Rad Pro reference manual](reference-manual.md) – Technical reference for Rad Pro
 * [Ionizing radiation field guide](https://github.com/Gissio/ionizing-radiation-field-guide) – Learn about ionizing radiation
-* [Rad Pro developers's manual](developers-manual.md) – Technical details for developers
+* [Rad Pro developer's manual](developers-manual.md) – Technical details for developers

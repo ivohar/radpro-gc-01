@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "경고\n\n펌웨어 체크섬 오류."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "업데이트 모드"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "경고\n\n잘못된 값은 장치를 손상시킬 수 있습니다."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "난수 생성기"
 #define STRING_GAME "체스"
 #define STRING_STATISTICS "통계"
-#define STRING_DATAMODE "데이터 모드"
 
 // Pulses menu items
 #define STRING_SOUND "소리"

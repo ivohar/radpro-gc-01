@@ -115,6 +115,7 @@ Once installed, here are the essential controls:
 
 * **Press Up / Down:** Change view / navigate menus
 * **Press Right:** Select / open the app list
+* **Press OK:** Select (in menus)
 * **Press Left:** Go back / switch secondary display
 
 ### System
@@ -129,6 +130,8 @@ Once installed, here are the essential controls:
 * **Press OK:** Turn off display
 
 ### Random generator
+
+Not available on CH32F103R8 devices, which also leave out chess in Chinese, Japanese and Korean.
 
 * **Press Right:** Restart random generator
 

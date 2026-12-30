@@ -59,9 +59,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "   dsb\n"
         "   isb\n"
 
-        // Call the clock system initialization function
-        "   bl      SystemInit\n"
-
         // Copy the data segment initializers from flash to SRAM
         "   ldr     r0, =_sdata\n"
         "   ldr     r1, =_edata\n"
@@ -92,9 +89,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "LoopFillZerobss:\n"
         "   cmp     r2, r4\n"
         "   bcc     FillZerobss\n"
-
-        // Call static constructors
-        "   bl      __libc_init_array\n"
 
         // Call the application's entry point
         "   bl      main\n"
@@ -165,6 +159,8 @@ void initSystem(void)
 
 // Bootloader
 
+#if !defined(BOOTLOADER_RAM)
+
 void startBootloader(void)
 {
     // Disable interrupts
@@ -194,13 +190,11 @@ void startBootloader(void)
     SYSTEM_VECTOR_TABLE->onReset();
 }
 
+#endif
+
 // Communications
 
-#if defined(GMC800V2)
-const char *const commId = "GQ GMC-800V2;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#else
-const char *const commId = "GQ GMC-800;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

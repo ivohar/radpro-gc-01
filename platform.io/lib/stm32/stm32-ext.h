@@ -1974,7 +1974,11 @@ __STATIC_INLINE void rtc_set_count(uint32_t value)
 // USART
 
 #define USART_CR1_M_8BITS 0
+#if defined(USART_CR1_M0)
+#define USART_CR1_M_9BITS USART_CR1_M0 // USART_CR1_M is a two-bit field
+#else
 #define USART_CR1_M_9BITS USART_CR1_M
+#endif
 
 #define USART_CR1_PCE_NONE 0
 #define USART_CR1_PCE_EVEN USART_CR1_PCE
@@ -1990,6 +1994,19 @@ __STATIC_INLINE void usart_setup_8n1(USART_TypeDef *base, uint32_t baud_rate)
     base->CR1 = USART_CR1_UE |       // Enable USART
                 USART_CR1_M_8BITS |  // 8 bits
                 USART_CR1_PCE_NONE | // Parity none
+                USART_CR1_TE |       // Enable transmitter
+                USART_CR1_RE;        // Enable receiver
+    base->CR2 = USART_CR2_STOP_1BIT; // 1 stop bit
+    base->CR3 = 0;                   // No flow control
+}
+
+__STATIC_INLINE void usart_setup_8e1(USART_TypeDef *base, uint32_t baud_rate)
+{
+    base->CR1 = 0; // Disable USART
+    base->BRR = baud_rate;
+    base->CR1 = USART_CR1_UE |       // Enable USART
+                USART_CR1_M_9BITS |  // 8 bits and parity
+                USART_CR1_PCE_EVEN | // Parity even
                 USART_CR1_TE |       // Enable transmitter
                 USART_CR1_RE;        // Enable receiver
     base->CR2 = USART_CR2_STOP_1BIT; // 1 stop bit
@@ -2078,6 +2095,15 @@ __STATIC_INLINE bool usart_is_transmission_complete(const USART_TypeDef *base)
     return get_bits(base->ISR, USART_ISR_TC);
 #elif defined(STM32F1)
     return get_bits(base->SR, USART_SR_TC);
+#endif
+}
+
+__STATIC_INLINE void usart_clear_transmission_complete(USART_TypeDef *base)
+{
+#if defined(STM32F0) || defined(STM32G0) || defined(STM32L4)
+    base->ICR = USART_ICR_TCCF;
+#elif defined(STM32F1)
+    base->SR = ~USART_SR_TC;
 #endif
 }
 

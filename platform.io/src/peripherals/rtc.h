@@ -13,6 +13,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "../ui/menu.h"
+
+extern const Menu rtcMenu;
+
 #define RTC_YEAR_MIN 2025
 #define RTC_YEAR_MAX 2099
 #define RTC_YEAR_NUM (RTC_YEAR_MAX - RTC_YEAR_MIN + 1)
@@ -28,7 +32,6 @@ typedef struct
 } RTCDateTime;
 
 void initRTC(void);
-void resetRTC(void);
 
 uint32_t getTimeFromDateTime(const RTCDateTime *dateTime);
 void getDateTimeFromTime(uint32_t value, RTCDateTime *dateTime);
@@ -43,6 +46,5 @@ uint32_t getDeviceTimeFast(void);
 bool setDeviceTimeZone(float value);
 float getDeviceTimeZone(void);
 
-void showRTCMenu(void);
 
 #endif

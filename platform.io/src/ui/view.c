@@ -51,6 +51,12 @@ void updateView(void)
             continue;
         }
 
+#if defined(KEYBOARD_4_KEYS)
+        // There is no display off key: Back is free in the home and lock screens
+        if ((event == EVENT_KEY_BACK) && (view.lockModeEnabled || isHomeScreen()))
+            event = EVENT_KEY_TOGGLEBACKLIGHT;
+#endif
+
         if (event == EVENT_KEY_POWER)
         {
             // Locked: power key only wakes the display
@@ -137,7 +143,16 @@ NOINLINE void showView(OnViewEvent *onViewEvent)
 {
     view.onViewEvent = onViewEvent;
 
+#if !defined(KEYBOARD_MODES)
+    cancelKeyPress();
+#endif
+
     requestViewUpdate();
+}
+
+bool isViewShown(OnViewEvent *onViewEvent)
+{
+    return view.onViewEvent == onViewEvent;
 }
 
 void updateViewHeartbeat(void)

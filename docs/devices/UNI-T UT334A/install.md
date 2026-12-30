@@ -65,8 +65,8 @@ Keep the battery connected, leave the ST-LINK 3.3 V pin unconnected and unplug U
    * **Windows:** double-click `install.bat`
    * **Linux:** run `./install.sh` in a terminal
    * **macOS:** open Terminal and run `install.sh`
-3. When prompted, enter your preferred language (e.g., `en`, `es`)
-4. The original firmware turns the SWD pins into outputs right after boot, so the programmer can only connect while the MCU is held in reset. When the installer asks, **hold NRST**, and release it when told to.
+3. The original firmware turns the SWD pins into outputs right after boot, so the programmer can only connect while the MCU is held in reset. When the installer asks, **hold NRST**, and release it when told to.
+4. When prompted, enter your preferred language (e.g., `en`, `es`)
 
 The original firmware is automatically **backed up** into the `backup/` folder.
 
@@ -78,9 +78,9 @@ If the installer reports that the device is **read-protected**, stop: the origin
 
 ### Troubleshooting
 
-* **The installer cannot connect:** check the wiring, and make sure you hold NRST until the installer tells you to release it.
-* **Flash controller locked ("Nothing was erased"):** disconnect the battery for 5 seconds, reconnect it and run the installer again.
-* **Verification fails:** do not power-cycle the device. Run the installer again, or restore the original firmware.
+* **The installer keeps waiting for the device:** check the wiring and the ST-LINK, and make sure you hold NRST until the installer tells you to release it.
+* **The flash is locked ("Nothing was erased"):** disconnect the battery for 5 seconds, reconnect it and run the installer again.
+* **Flash error or wrong data:** do not power-cycle the device. Run the installer again, or restore the original firmware.
 * **The device stays dark after a failed session:** disconnect the battery for 5 seconds, reconnect it and run the installer again.
 
 ### Restoring Original Firmware
@@ -90,17 +90,9 @@ If the installer reports that the device is **read-protected**, stop: the origin
 
 ### Updating Rad Pro
 
-Rad Pro leaves the SWD pins free, so no NRST hold is needed once it is installed. Connect the ST-LINK as for the installation, **switch the device on** (while off, the MCU sleeps and does not answer the programmer), and run the update script instead of the installer:
+Updating erases the settings, the cumulative dose, the tube life and the data log: write down what you need and [download the data log](../../users-manual.md#43-export) first (requires the [serial connection](#add-a-serial-connection)).
 
-* **Windows:** double-click `update.bat`
-* **Linux:** run `./update.sh` in a terminal
-* **macOS:** open Terminal and run `update.sh`
-
-When prompted, enter the language of the installed firmware.
-
-The device's flash memory, including the data log, is first **backed up** into the `backup/` folder. The settings are also kept, unless the release notes say that the new version resets them.
-
-The update stops without changing the device if the new firmware stores the data log elsewhere in memory (which can happen when you choose a different language). In that case, [download the data log](../../users-manual.md#43-export) first (requires the [serial connection](#add-a-serial-connection)), then use the installer.
+Rad Pro leaves the SWD pins free, so no NRST hold is needed once it is installed. Connect the ST-LINK as for the installation, **switch the device on** (while off, the MCU sleeps and does not answer the programmer), and run the installer again.
 
 ## Step 4: Reassemble the Device
 
@@ -115,23 +107,27 @@ Once installed, here are the essential controls:
 
 ### Navigation
 
-* **Press Left / Right:** Change view / navigate menus
-* **Press OK** or **Short Hold Right:** Select / open the app list
-* **Short Hold Left:** Go back / switch secondary display
+* **Press Left / Right:** Navigate menus
+* **Short Hold Right:** Select / open the app list
+* **Press OK:** Select (in menus)
+* **Short Hold Left:** Go back
 
 ### System
 
-* **Hold OK:** Power on/off
-* **Hold Left + OK:** Toggle lock mode
+* **Long Hold OK:** Power on/off
+* **Long Hold Left + OK:** Toggle lock mode
 
 ### Measurement Screen
 
+* **Press Left:** Change view
+* **Press Right:** Switch secondary display
 * **Long Hold Left:** Reset measurement / dismiss alerts (in any app)
-* **Hold Left + Right:** Toggle pulse sound
+* **Long Hold Left + Right:** Toggle pulse sound
+* **Press OK:** Turn off display
 
 ### Random generator
 
-* **Press OK:** Restart random generator
+* **Press OK** or **Short Hold Right:** Restart random generator
 
 ## Step 6: First Configuration
 
@@ -178,11 +174,11 @@ The converter can also be fitted inside the device, on the USB-C socket's D+/Dâˆ
 
 <!-- Calculated as follows:
 
-* Flash: 256 KB, 512-byte pages. Firmware 128 KB + 1 settings page â†’ 255 datalog pages.
+* Flash: 256 KB, 512-byte pages. Firmware 49 KB + 1 settings page â†’ 413 datalog pages.
 * Each page: 4-byte page state + 9-byte absolute record (padded to 12 bytes) â†’ 496 bytes for differential records.
 
-* With 1-byte differential values: [255 pages * (1 absolute record/page + 496 differential records/page [1 byte each])] = 126735 records
-* With 2-byte differential values: [255 pages * (1 absolute record/page + 248 differential records/page [2 bytes each])] = 63495 records
+* With 1-byte differential values: [413 pages * (1 absolute record/page + 496 differential records/page [1 byte each])] = 205261 records
+* With 2-byte differential values: [413 pages * (1 absolute record/page + 248 differential records/page [2 bytes each])] = 102837 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -191,15 +187,15 @@ The converter can also be fitted inside the device, on the USB-C socket's D+/Dâˆ
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **126,735 measurements**.
+Rad Pro stores up to **205,261 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~2645 days
-* **10-minute interval:** ~440 days
-* **1-minute interval:** ~88 days
-* **10-second interval:** ~14 days
-* **1-second interval:** ~35 hours
+* **60-minute interval:** ~4284 days
+* **10-minute interval:** ~714 days
+* **1-minute interval:** ~142 days
+* **10-second interval:** ~23 days
+* **1-second interval:** ~57 hours
 
 ### High Voltage (HV) Generation
 

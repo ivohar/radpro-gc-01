@@ -28,6 +28,9 @@ void initGPIO(void)
 
 void initSystem(void)
 {
+    // SystemInit() of some CMSIS versions sets VTOR to the bootloader's
+    SCB->VTOR = FIRMWARE_BASE;
+
     // Disable TIM7 (left on by bootloader)
     rcc_disable_tim(TIM7);
 
@@ -108,7 +111,7 @@ bool getTubeDefaultHVDutyCycle(float *value)
 
 // Communications
 
-const char *const commId = "FNIRSI GC-03;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

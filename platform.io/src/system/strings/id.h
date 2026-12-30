@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "PERINGATAN\n\nKegagalan checksum firmware."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Mode pembaruan"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "PERINGATAN\n\nNilai yang salah dapat merusak perangkat."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Pembangkit acak"
 #define STRING_GAME "Catur"
 #define STRING_STATISTICS "Statistik"
-#define STRING_DATAMODE "Mode data"
 
 // Pulses menu items
 #define STRING_SOUND "Suara"

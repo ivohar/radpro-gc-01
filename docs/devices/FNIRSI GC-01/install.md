@@ -2,6 +2,8 @@
 
 This guide explains how to install **Rad Pro** on FNIRSI GC-01 and JOY-IT JT-RAD01 Geiger counters.
 
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, download the data log before following this guide.
+
 ## What You'll Need
 
 * A **USB data cable** (charging-only cables will not work)
@@ -21,12 +23,13 @@ This guide explains how to install **Rad Pro** on FNIRSI GC-01 and JOY-IT JT-RAD
 2. Connect it to your computer using the USB data cable.
 3. A **USB drive** should appear.
 
-   > If no drive appears, your device may be incompatible. See Troubleshooting below.
+   > If no drive appears, see Troubleshooting below.
 
-4. Open the extracted firmware folder: `fnirsi-gc01_[microprocessor]/firmware/` and choose the correct firmware file: `radpro-fnirsi-gc01_[microprocessor]-[language]-x.y.z-install.bin`
+4. Open the extracted firmware folder: `fnirsi-gc01_[microprocessor]/firmware/` and choose the correct firmware file: `radpro-fnirsi-gc01_[microprocessor]-[language]-x.y.z.bin`
    * `[microprocessor]` is `apm32f103rbt6` or `ch32f103r8t6`. Start with `apm32f103rbt6`. If you get a **Drive full** error, disconnect the device and retry using `ch32f103r8t6`.
    * `[language]` is a two-letter code (e.g., `en`, `es`)
-5. Copy the file to the USB drive.
+5. **Wait at least 10 seconds after the drive appears.** Windows writes its own files to it first, and copying too early makes the installation fail.
+6. Copy the file to the USB drive using File Explorer.
 
 The device will automatically reboot when the transfer completes.
 
@@ -39,19 +42,20 @@ After reboot, **Rad Pro is installed**.
 * Make sure your USB cable supports data transfer
 * Try another USB port
 * Try a USB hub
+* Try another Windows computer
 * Hold **Right/Settings + OK/Power** to expose the USB drive
 * After plugging in, press the **reset switch** (located near the USB connector, opposite the charge LED)
 
 **Installation fails:**
 
+* Disconnect the device, connect it again, wait 10 seconds and copy the file again. After a failed copy, copying again without disconnecting doesn't work.
 * Try another USB port
 * Try a USB hub
 * Hold **OK/Power** before plugging in the USB cable, and keep holding throughout the process
-* If the file copy seems to succeed but the device doesn't reboot correctly, try copying the file a second time
 
 **Want to restore the original firmware?**
 
-* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process
+* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process, including the 10-second wait
 
 **Still no joy?**
 
@@ -65,6 +69,7 @@ Once installed, here are the essential controls:
 
 * **Press Up / Down:** Change view / navigate menus
 * **Press Right:** Select / open the app list
+* **Press OK:** Select (in menus)
 * **Press Left:** Go back / switch secondary display
 
 ### System
@@ -79,6 +84,8 @@ Once installed, here are the essential controls:
 * **Press OK:** Turn off display
 
 ### Random generator
+
+Not available on CH32F103R8 devices, which also leave out chess in Chinese, Japanese and Korean.
 
 * **Press Right:** Restart random generator
 
@@ -106,8 +113,8 @@ If readings are too low:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [5 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 5075 records
-* With 2-byte differential values: [5 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 2540 records
+* With 1-byte differential values: [4 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 4060 records
+* With 2-byte differential values: [4 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 2032 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -116,15 +123,15 @@ If readings are too low:
 
 #### Data Storage Capacity
 
-Rad Pro stores up to **5,075 measurements**.
+Rad Pro stores up to **4,060 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~105 days
-* **10-minute interval:** ~17 days
-* **1-minute interval:** ~84 hours
-* **10-second interval:** ~14 hours
-* **1-second interval:** ~84 minutes
+* **60-minute interval:** ~84 days
+* **10-minute interval:** ~14 days
+* **1-minute interval:** ~67 hours
+* **10-second interval:** ~11 hours
+* **1-second interval:** ~67 minutes
 
 #### High Voltage (HV) Profiles
 
@@ -135,8 +142,8 @@ At typical background radiation (~20 CPM), this corresponds to:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [71 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 72065 records
-* With 2-byte differential values: [71 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 36068 records
+* With 1-byte differential values: [60 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 60900 records
+* With 2-byte differential values: [60 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 30480 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -145,12 +152,12 @@ At typical background radiation (~20 CPM), this corresponds to:
 
 #### Data Storage Capacity
 
-Rad Pro stores up to **72,065 measurements**.
+Rad Pro stores up to **60,900 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~1502 days
-* **10-minute interval:** ~250 days
-* **1-minute interval:** ~50 days
-* **10-second interval:** ~8 days
-* **1-second interval:** ~20 hours
+* **60-minute interval:** ~1270 days
+* **10-minute interval:** ~211 days
+* **1-minute interval:** ~42 days
+* **10-second interval:** ~7 days
+* **1-second interval:** ~16 hours

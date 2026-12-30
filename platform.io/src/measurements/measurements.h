@@ -20,6 +20,9 @@
 #include "../ui/menu.h"
 #include "../ui/view.h"
 
+extern const Menu alertsMenu;
+extern const Menu measurementsMenu;
+
 typedef struct
 {
     cstring name;
@@ -78,12 +81,8 @@ void showRadiationView(void);
 #if defined(EMFMETER)
 void showEMFMeterView(void);
 #endif
-
-// Key events shared by the measurement apps
-void onMeasurementAppEvent(ViewEvent event);
-
-void showAlertsMenu(void);
-
-void showMeasurementsMenu(void);
+#if !defined(KEYBOARD_5_KEYS)
+bool isHomeScreen(void);
+#endif
 
 #endif

@@ -9,34 +9,34 @@
 
 #include <assert.h>
 
-#include "../extras/cloudchamber.h"
-#include "../extras/game.h"
-#include "../extras/rng.h"
+#include "../apps/cloudchamber.h"
+#include "../apps/game.h"
+#include "../apps/intervals.h"
+#include "../apps/rng.h"
+#include "../apps/statistics.h"
 #include "../measurements/history.h"
-#include "../measurements/intervals.h"
 #include "../measurements/measurements.h"
 #include "../system/cmath.h"
 #include "../system/settings.h"
-#include "../system/statistics.h"
 #include "../ui/apps.h"
 #include "../ui/menu.h"
 
-static const ViewOption appsMenuOptions[] = {
+static const MenuView appsMenuOptions[] = {
     {STRING_HISTORY, showHistoryView},
-#if defined(APP_INTERVALS)
-    {STRING_INTERVALS, showIntervalsView},
+#if defined(APP_CLOUDCHAMBER)
+    {STRING_CLOUD_CHAMBER, showCloudChamberView},
 #endif
 #if defined(EMFMETER)
     {STRING_EMF_METER, showEMFMeterView},
-#endif
-#if defined(APP_CLOUDCHAMBER)
-    {STRING_CLOUD_CHAMBER, showCloudChamberView},
 #endif
 #if defined(APP_RNG)
     {STRING_RANDOM_GENERATOR, showRNGMenu},
 #endif
 #if defined(APP_CHESS)
     {STRING_GAME, showGameMenu},
+#endif
+#if defined(APP_INTERVALS)
+    {STRING_INTERVALS, showIntervalsView},
 #endif
     {STRING_STATISTICS, showStatisticsView},
     {STRING_SETTINGS, showSettingsMenu},
@@ -45,27 +45,13 @@ static const ViewOption appsMenuOptions[] = {
 static_assert(ARRAY_SIZE(appsMenuOptions) == APPS_MENU_NUM,
               "appsMenuOptions must match App");
 
-static const char *onAppsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(appsMenuOptions[index].title);
-}
-
-static void onAppsMenuSelect(menu_size_t index)
-{
-    appsMenuOptions[index].showView();
-}
-
 static MenuState appsMenuState;
 
-static const Menu appsMenu = {
-    STRING_APP_NAME,
-    &appsMenuState,
-    ARRAY_SIZE(appsMenuOptions),
-    onAppsMenuGetOption,
-    onAppsMenuSelect,
-    showRadiationView,
+const Menu appsMenu = {
+    .title = STRING_APP_NAME,
+    .state = &appsMenuState,
+    MENU_VIEWS(appsMenuOptions),
+    MENU_ONBACK(showRadiationView),
 };
 
 void resetApps(void)
@@ -81,4 +67,10 @@ void selectApp(App app)
 void showAppsMenu(void)
 {
     showMenu(&appsMenu);
+}
+
+void onAppEvent(ViewEvent event)
+{
+    if (event == EVENT_KEY_BACK)
+        showAppsMenu();
 }

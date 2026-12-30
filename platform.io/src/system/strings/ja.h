@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "警告\n\nファームウェア\tの\tチェックサム\tエラー。"
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "更新モード"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "警告\n\n誤った\t値\tは\tデバイス\tを\t損傷する\t可能性\tが\tあります。"
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "乱数生成"
 #define STRING_GAME "チェス"
 #define STRING_STATISTICS "統計"
-#define STRING_DATAMODE "データモード"
 
 // Pulses menu items
 #define STRING_SOUND "音"

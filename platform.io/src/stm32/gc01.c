@@ -60,9 +60,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "   dsb\n"
         "   isb\n"
 
-        // Call the clock system initialization function
-        "   bl      SystemInit\n"
-
         // Copy the data segment initializers from flash to SRAM
         "   ldr     r0, =_sdata\n"
         "   ldr     r1, =_edata\n"
@@ -93,9 +90,6 @@ __attribute__((naked, noreturn)) void Reset_Handler(void)
         "LoopFillZerobss:\n"
         "   cmp     r2, r4\n"
         "   bcc     FillZerobss\n"
-
-        // Call static constructors
-        "   bl      __libc_init_array\n"
 
         // Call the application's entry point
         "   bl      main\n"
@@ -197,11 +191,7 @@ bool getTubeDefaultHVDutyCycle(float *value)
 
 // Communications
 
-#if defined(CH32)
-const char *const commId = "FNIRSI GC-01 (CH32F103C8);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(APM32)
-const char *const commId = "FNIRSI GC-01 (APM32F103CB);" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

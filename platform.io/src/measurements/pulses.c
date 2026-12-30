@@ -7,11 +7,11 @@
  * License: MIT
  */
 
+#include "../apps/intervals.h"
 #include "../measurements/average.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/history.h"
 #include "../measurements/instantaneous.h"
-#include "../measurements/intervals.h"
 #include "../peripherals/led.h"
 #include "../peripherals/pulsesoundenable.h"
 #include "../peripherals/tube.h"
@@ -25,11 +25,8 @@
 #define PULSE_INDICATION_FACTOR_UNIT 0x10000
 #define PULSE_INDICATION_FACTOR_MASK (PULSE_INDICATION_FACTOR_UNIT - 1)
 
-static const Menu pulsesMenu;
-static const Menu pulsesIndicationMenu;
-static const Menu pulsesThresholdMenu;
 
-static const char *buildRateAlertMenuOption(menu_size_t index);
+static const char *onRateAlertMenuGetOption(menu_size_t index, MenuStyle *menuStyle);
 
 const float rateAlerts[] = {
     0,
@@ -154,18 +151,6 @@ void resetPulses(void)
 #if defined(APP_INTERVALS)
     resetIntervals();
 #endif
-
-    selectMenuItem(&pulsesMenu, 0);
-    selectMenuItem(&pulsesIndicationMenu, 0);
-    selectMenuItem(&pulsesThresholdMenu, settings.pulseThreshold);
-
-    selectMenuItem(&rateWarningMenu, settings.rateWarning);
-    selectMenuItem(&doseWarningMenu, settings.doseWarning);
-    selectMenuItem(&rateAlarmMenu, settings.rateAlarm);
-    selectMenuItem(&doseAlarmMenu, settings.doseAlarm);
-
-    selectMenuItem(&doseUnitsMenu, settings.doseUnits);
-    selectMenuItem(&secondaryDoseUnitsMenu, settings.secondaryDoseUnits);
 }
 
 void updateDoseUnits(void)
@@ -345,6 +330,12 @@ uint32_t getTubePulseCount(void)
     return pulses.tubeDose.pulseCount;
 }
 
+// Fewer than the tube pulses with a high sensitivity, like the pulse indication
+uint32_t getIndicatedPulseCount(void)
+{
+    return ((uint64_t)pulses.tubeDose.pulseCount * pulses.indicationFactor) / PULSE_INDICATION_FACTOR_UNIT;
+}
+
 float getTubeDeadTime(void)
 {
     float value = tubeDeadTime * (1.0F / PULSE_MEASUREMENT_FREQUENCY);
@@ -364,129 +355,22 @@ bool isTubeFaultAlertTriggered(void)
 
 // Pulses indication menu
 
-enum
-{
+static const MenuToggle pulsesIndicationMenuOptions[] = {
 #if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    PULSEINDICATION_MENU_SOUND,
+    {STRING_SOUND, SETTING_OFFSET(pulseSound)},
 #endif
 #if defined(VIBRATOR)
-    PULSEINDICATION_MENU_VIBRATION,
+    {STRING_VIBRATION, SETTING_OFFSET(pulseVibration)},
 #endif
 #if defined(PULSE_LED) || defined(PULSE_LED_EN)
-    PULSEINDICATION_MENU_PULSE_LED,
+    {STRING_PULSE_LED, SETTING_OFFSET(pulseLED)},
 #endif
-    PULSEINDICATION_MENU_DISPLAY_FLASH,
+    {STRING_DISPLAY_FLASH, SETTING_OFFSET(pulseDisplayFlash)},
 };
 
-static cstring pulsesIndicationMenuOptions[] = {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    STRING_SOUND,
-#endif
-#if defined(VIBRATOR)
-    STRING_VIBRATION,
-#endif
-#if defined(PULSE_LED) || defined(PULSE_LED_EN)
-    STRING_PULSE_LED,
-#endif
-    STRING_DISPLAY_FLASH,
-};
-
-static const char *onPulsesIndicationMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
+// Also for the threshold menu
+static void onPulsesSubmenuSelect(menu_size_t index)
 {
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case PULSEINDICATION_MENU_SOUND:
-        *menuStyle = settings.pulseSound;
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case PULSEINDICATION_MENU_VIBRATION:
-        *menuStyle = settings.pulseVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(PULSE_LED_EN)
-    case PULSEINDICATION_MENU_PULSE_LED:
-        *menuStyle = settings.pulseLED;
-
-        break;
-#endif
-
-    case PULSEINDICATION_MENU_DISPLAY_FLASH:
-        *menuStyle = settings.pulseDisplayFlash;
-
-        break;
-    }
-
-    return getString(pulsesIndicationMenuOptions[index]);
-}
-
-static void onPulsesIndicationMenuSelect(menu_size_t index)
-{
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case PULSEINDICATION_MENU_SOUND:
-        settings.pulseSound = !settings.pulseSound;
-
-#if defined(PULSESOUND_ENABLE)
-        updatePulseSoundEnable();
-#endif
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case PULSEINDICATION_MENU_VIBRATION:
-        settings.pulseVibration = !settings.pulseVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(PULSE_LED_EN)
-    case PULSEINDICATION_MENU_PULSE_LED:
-        settings.pulseLED = !settings.pulseLED;
-
-        updateLED();
-
-        break;
-#endif
-
-    case PULSEINDICATION_MENU_DISPLAY_FLASH:
-        settings.pulseDisplayFlash = !settings.pulseDisplayFlash;
-
-        break;
-    }
-}
-
-static MenuState pulsesIndicationMenuState;
-
-static const Menu pulsesIndicationMenu = {
-    STRING_INDICATION,
-    &pulsesIndicationMenuState,
-    ARRAY_SIZE(pulsesIndicationMenuOptions),
-    onPulsesIndicationMenuGetOption,
-    onPulsesIndicationMenuSelect,
-    showPulsesMenu,
-};
-
-// Pulses threshold menu
-
-static const char *onPulsesThresholdMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.pulseThreshold);
-
-    return buildRateAlertMenuOption(index);
-}
-
-static void onPulsesThresholdMenuSelect(menu_size_t index)
-{
-    settings.pulseThreshold = index;
-
     updatePulseThresholdExceeded();
 #if defined(PULSESOUND_ENABLE)
     updatePulseSoundEnable();
@@ -496,51 +380,44 @@ static void onPulsesThresholdMenuSelect(menu_size_t index)
 #endif
 }
 
+static MenuState pulsesIndicationMenuState;
+
+static const Menu pulsesIndicationMenu = {
+    .title = STRING_INDICATION,
+    .state = &pulsesIndicationMenuState,
+    MENU_TOGGLES(pulsesIndicationMenuOptions),
+    .onSelect = onPulsesSubmenuSelect,
+    .parent = &pulsesMenu,
+};
+
+// Pulses threshold menu
+
 static MenuState pulsesThresholdMenuState;
 
 static const Menu pulsesThresholdMenu = {
-    STRING_THRESHOLD,
-    &pulsesThresholdMenuState,
-    ARRAY_SIZE(rateAlerts),
-    onPulsesThresholdMenuGetOption,
-    onPulsesThresholdMenuSelect,
-    showPulsesMenu,
+    .title = STRING_THRESHOLD,
+    .state = &pulsesThresholdMenuState,
+    MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
+    MENU_SETTING(pulseThreshold),
+    .onSelect = onPulsesSubmenuSelect,
+    .parent = &pulsesMenu,
 };
 
 // Pulses menu
 
-static const MenuOption pulsesMenuOptions[] = {
-    {STRING_INDICATION, &pulsesIndicationMenu},
-    {STRING_THRESHOLD, &pulsesThresholdMenu},
+static const Menu *const pulsesMenuOptions[] = {
+    &pulsesIndicationMenu,
+    &pulsesThresholdMenu,
 };
-
-static const char *onPulsesMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(pulsesMenuOptions[index].title);
-}
-
-static void onPulsesMenuSelect(menu_size_t index)
-{
-    showMenu(pulsesMenuOptions[index].menu);
-}
 
 static MenuState pulsesMenuState;
 
-static const Menu pulsesMenu = {
-    STRING_PULSES,
-    &pulsesMenuState,
-    ARRAY_SIZE(pulsesMenuOptions),
-    onPulsesMenuGetOption,
-    onPulsesMenuSelect,
-    showSettingsMenu,
+const Menu pulsesMenu = {
+    .title = STRING_PULSES,
+    .state = &pulsesMenuState,
+    MENU_SUBMENUS(pulsesMenuOptions),
+    .parent = &settingsMenu,
 };
-
-void showPulsesMenu(void)
-{
-    showMenu(&pulsesMenu);
-}
 
 // Alerts
 
@@ -552,114 +429,62 @@ static const char *buildPulseAlertMenuOption(menu_size_t index, const float *ale
     return buildAlertMenuOption(index, value, getPulseUnit(settings.doseUnits, isDose), doseUnitsMinMetricPrefix[settings.doseUnits]);
 }
 
-static const char *buildRateAlertMenuOption(menu_size_t index)
+static const char *onRateAlertMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
     return buildPulseAlertMenuOption(index, rateAlerts, false);
 }
 
-static const char *buildDoseAlertMenuOption(menu_size_t index)
+static const char *onDoseAlertMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
 {
     return buildPulseAlertMenuOption(index, doseAlerts, true);
 }
 
 // Rate warning menu
 
-static const char *onRateWarningMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.rateWarning);
-
-    return buildRateAlertMenuOption(index);
-}
-
-static void onRateWarningMenuSelect(menu_size_t index)
-{
-    settings.rateWarning = index;
-}
-
 static MenuState rateWarningMenuState;
 
 const Menu rateWarningMenu = {
-    STRING_RATE_WARNING,
-    &rateWarningMenuState,
-    ARRAY_SIZE(rateAlerts),
-    onRateWarningMenuGetOption,
-    onRateWarningMenuSelect,
-    showAlertsMenu,
+    .title = STRING_RATE_WARNING,
+    .state = &rateWarningMenuState,
+    MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
+    MENU_SETTING(rateWarning),
+    .parent = &alertsMenu,
 };
 
 // Rate alarm menu
 
-static const char *onRateAlarmMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.rateAlarm);
-
-    return buildRateAlertMenuOption(index);
-}
-
-static void onRateAlarmMenuSelect(menu_size_t index)
-{
-    settings.rateAlarm = index;
-}
-
 static MenuState rateAlarmMenuState;
 
 const Menu rateAlarmMenu = {
-    STRING_RATE_ALARM,
-    &rateAlarmMenuState,
-    ARRAY_SIZE(rateAlerts),
-    onRateAlarmMenuGetOption,
-    onRateAlarmMenuSelect,
-    showAlertsMenu,
+    .title = STRING_RATE_ALARM,
+    .state = &rateAlarmMenuState,
+    MENU_CUSTOM(onRateAlertMenuGetOption, ARRAY_SIZE(rateAlerts)),
+    MENU_SETTING(rateAlarm),
+    .parent = &alertsMenu,
 };
 
 // Dose warning menu
 
-static const char *onDoseWarningMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.doseWarning);
-
-    return buildDoseAlertMenuOption(index);
-}
-
-static void onDoseWarningMenuSelect(menu_size_t index)
-{
-    settings.doseWarning = index;
-}
-
 static MenuState doseWarningMenuState;
 
 const Menu doseWarningMenu = {
-    STRING_DOSE_WARNING,
-    &doseWarningMenuState,
-    ARRAY_SIZE(doseAlerts),
-    onDoseWarningMenuGetOption,
-    onDoseWarningMenuSelect,
-    showAlertsMenu,
+    .title = STRING_DOSE_WARNING,
+    .state = &doseWarningMenuState,
+    MENU_CUSTOM(onDoseAlertMenuGetOption, ARRAY_SIZE(doseAlerts)),
+    MENU_SETTING(doseWarning),
+    .parent = &alertsMenu,
 };
 
 // Dose alarm menu
 
-static const char *onDoseAlarmMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.doseAlarm);
-
-    return buildDoseAlertMenuOption(index);
-}
-
-static void onDoseAlarmMenuSelect(menu_size_t index)
-{
-    settings.doseAlarm = index;
-}
-
 static MenuState doseAlarmMenuState;
 
 const Menu doseAlarmMenu = {
-    STRING_DOSE_ALARM,
-    &doseAlarmMenuState,
-    ARRAY_SIZE(doseAlerts),
-    onDoseAlarmMenuGetOption,
-    onDoseAlarmMenuSelect,
-    showAlertsMenu,
+    .title = STRING_DOSE_ALARM,
+    .state = &doseAlarmMenuState,
+    MENU_CUSTOM(onDoseAlertMenuGetOption, ARRAY_SIZE(doseAlerts)),
+    MENU_SETTING(doseAlarm),
+    .parent = &alertsMenu,
 };
 
 // Dose units menu
@@ -673,50 +498,24 @@ static cstring doseUnitsMenuOptions[] = {
     STRING_BACKGROUND_RADIATION,
 };
 
-static const char *onDoseUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.doseUnits);
-
-    return getString(doseUnitsMenuOptions[index]);
-}
-
-static void onDoseUnitsMenuSelect(menu_size_t index)
-{
-    settings.doseUnits = index;
-}
-
 static MenuState doseUnitsMenuState;
 
 const Menu doseUnitsMenu = {
-    STRING_DOSE_UNITS,
-    &doseUnitsMenuState,
-    ARRAY_SIZE(doseUnitsMenuOptions),
-    onDoseUnitsMenuGetOption,
-    onDoseUnitsMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_DOSE_UNITS,
+    .state = &doseUnitsMenuState,
+    MENU_STRINGS(doseUnitsMenuOptions),
+    MENU_SETTING(doseUnits),
+    .parent = &measurementsMenu,
 };
 
 // Secondary dose units menu
 
-static const char *onSecondaryDoseUnitsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = (index == settings.secondaryDoseUnits);
-
-    return getString(doseUnitsMenuOptions[index]);
-}
-
-static void onSecondaryDoseUnitsMenuSelect(menu_size_t index)
-{
-    settings.secondaryDoseUnits = index;
-}
-
 static MenuState secondaryUnitsMenuState;
 
 const Menu secondaryDoseUnitsMenu = {
-    STRING_SECONDARY_DOSE_UNITS,
-    &secondaryUnitsMenuState,
-    ARRAY_SIZE(doseUnitsMenuOptions),
-    onSecondaryDoseUnitsMenuGetOption,
-    onSecondaryDoseUnitsMenuSelect,
-    showMeasurementsMenu,
+    .title = STRING_SECONDARY_DOSE_UNITS,
+    .state = &secondaryUnitsMenuState,
+    MENU_STRINGS(doseUnitsMenuOptions),
+    MENU_SETTING(secondaryDoseUnits),
+    .parent = &measurementsMenu,
 };

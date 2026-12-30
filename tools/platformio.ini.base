@@ -8,6 +8,8 @@ build_flags =
     -fno-inline-small-functions
     -fno-schedule-insns2
     -fno-tree-dominator-opts
+    -fno-section-anchors
+    -fno-if-conversion
     -DQFP
     -DMCURENDERER_WITHOUT_BITMAP_SUPPORT
     -DMCUMAX_PAWN_EVAL_DISABLED
@@ -28,6 +30,7 @@ build_flags =
     -Wl,--defsym,logf=qfp_fln
     -Wl,--defsym,expf=qfp_fexp
     -Wl,--defsym,sqrtf=qfp_fsqrt
+extra_scripts = pre:scripts/nostartfiles.py
 debug_build_flags =
 	-Og -g2 -ggdb2
     -DDEBUG
@@ -46,15 +49,18 @@ build_flags =
     ${base.build_flags}
     -DFS2011
     -DFIRMWARE_BASE=0x08000000
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
+    -DPWR_USB_USART
     -DFAST_SYSTEM_CLOCK
     -DBATTERY_REMOVABLE
     -DTUBE_HV_PWM
     -DKEYBOARD_5_KEYS
     -DDISPLAY_128X64
     -DDISPLAY_MONOCHROME
+    -DMCURENDERER_GLYPH_WIDTH_MAX=32
     -DBUZZER
     -DVIBRATOR
-    -DDATA_MODE
     -DAPP_CLOUDCHAMBER
     -DAPP_INTERVALS
     -DAPP_RNG
@@ -79,6 +85,102 @@ board = gd32f103c8
 build_flags =
     ${fs2011.build_flags}
 
+; The loaders are programs that run from RAM to update the firmware
+[loader]
+extends = stm32
+lib_deps =
+lib_ignore = libusb_stm32
+build_flags =
+    -flto
+    -DLOADER
+build_src_filter = -<*> +<stm32/stm32_loader.c> +<stm32/stm32_flash.c>
+board_build.ldscript = scripts/loader.ld
+
+[loader-fs2011]
+extends = loader
+build_flags =
+    ${loader.build_flags}
+    -DFS2011
+    -DPWR_USB_USART
+    -DFIRMWARE_BASE=0x08000000
+
+[env:loader-fs2011-stm32f051c8]
+extends = loader-fs2011
+board = stm32f051c8
+
+[env:loader-fs2011-gd32f150c8]
+extends = loader-fs2011
+board = gd32f150c8
+
+[env:loader-fs2011-gd32f103c8]
+extends = loader-fs2011
+board = gd32f103c8
+
+[loader-bosean-fs600_fs1000]
+extends = loader
+board = stm32g070cb
+build_flags =
+    ${loader.build_flags}
+    -DFIRMWARE_BASE=0x08000000
+
+[env:loader-bosean-fs600]
+extends = loader-bosean-fs600_fs1000
+build_flags =
+    ${loader-bosean-fs600_fs1000.build_flags}
+    -DFS600
+
+[env:loader-bosean-fs1000]
+extends = loader-bosean-fs600_fs1000
+build_flags =
+    ${loader-bosean-fs600_fs1000.build_flags}
+    -DFS1000
+
+[loader-usb]
+extends = loader
+lib_ignore =
+build_flags =
+    ${loader.build_flags}
+    -DUSBD_ASM_DRIVER
+    -DUSB_PMASIZE=0x200
+build_src_filter = ${loader.build_src_filter} +<stm32/stm32_usb.c>
+board_build.ldscript = scripts/loader-usb.ld
+
+[loader-fnirsi-gc01]
+extends = loader-usb
+build_flags =
+    ${loader-usb.build_flags}
+    -DGC01
+    -DFIRMWARE_BASE=0x08004000
+    -Wl,--defsym=LOADER_BASE=0x20003400
+
+[env:loader-fnirsi-gc01_ch32f103r8]
+extends = loader-fnirsi-gc01
+board = ch32f103r8
+
+[env:loader-fnirsi-gc01_apm32f103rb]
+extends = loader-fnirsi-gc01
+board = apm32f103rb
+
+[env:loader-fnirsi-gc03]
+extends = loader-usb
+board = ch32f203rc
+build_flags =
+    ${loader-usb.build_flags}
+    -DGC03
+    -DFIRMWARE_BASE=0x08006000
+    -Wl,--defsym=LOADER_BASE=0x20005400
+
+[env:loader-gq-gmc800v2]
+extends = loader-usb
+board = gd32f303rc
+build_flags =
+    ${loader-usb.build_flags}
+    -DGMC800
+    -DGMC800V2
+    -DFIRMWARE_BASE=0x08005000
+    -DSTM32_SYNC_PERIPHERALS
+    -Wl,--defsym=LOADER_BASE=0x20004000
+
 [bosean-fs600_fs1000]
 extends = stm32
 board = stm32g070cb
@@ -86,11 +188,13 @@ build_flags =
     ${base.build_flags}
     -DFIRMWARE_BASE=0x08000000
     -DBOOTLOADER
+    -DBOOTLOADER_RAM
     -DFAST_SYSTEM_CLOCK
     -DBATTERY_REMOVABLE
     -DTUBE_HV_PWM
     -DDISPLAY_128X64
     -DDISPLAY_MONOCHROME
+    -DMCURENDERER_GLYPH_WIDTH_MAX=32
     -DBUZZER
     -DPULSE_LED
     -DAPP_CLOUDCHAMBER
@@ -128,6 +232,7 @@ build_flags =
     -DKEYBOARD_3_KEYS
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DBUZZER
     -DVIBRATOR
     -DPULSE_LED
@@ -144,6 +249,8 @@ build_flags =
     ${base.build_flags}
     -DGC01
     -DFIRMWARE_BASE=0x08004000
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
     -DSTART_POWERED
     -DUSBD_ASM_DRIVER
     -DUSB_PMASIZE=0x200
@@ -152,6 +259,7 @@ build_flags =
     -DKEYBOARD_KEY_POWER_OK
     -DDISPLAY_320X240
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DBUZZER
     -DVIBRATOR
     -DPULSE_LED
@@ -185,6 +293,8 @@ build_flags =
     ${base.build_flags}
     -DGC03
     -DFIRMWARE_BASE=0x08006000
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
     -DUSB_AUTOPOWER_ON
     -DUSBD_ASM_DRIVER
     -DUSB_PMASIZE=0x200
@@ -195,6 +305,7 @@ build_flags =
     -DKEYBOARD_KNOB
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DBUZZER
     -DVIBRATOR
     -DPULSE_LED
@@ -223,6 +334,7 @@ build_flags =
     -DKEYBOARD_4_KEYS
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DDISPLAY_125PPI
     -DPULSE_LED_EN
     -DALERT_LED_EN
@@ -246,6 +358,8 @@ build_flags =
     -DGMC800V2
     -DFIRMWARE_BASE=0x08005000
     -DSTM32_SYNC_PERIPHERALS
+    -DBOOTLOADER
+    -DBOOTLOADER_RAM
     -DUSB_AUTOPOWER_ON
     -DUSBD_ASM_DRIVER
     -DUSB_PMASIZE=0x200
@@ -253,6 +367,7 @@ build_flags =
     -DKEYBOARD_4_KEYS
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DDISPLAY_125PPI
     -DPULSESOUND_ENABLE
     -DVOICE
@@ -277,6 +392,7 @@ build_flags =
     -DKEYBOARD_3_KEYS
     -DDISPLAY_240X320
     -DDISPLAY_COLOR
+    -DMCURENDERER_GLYPH_WIDTH_MAX=64
     -DBUZZER
     -DPULSE_LED
     -DALERT_LED

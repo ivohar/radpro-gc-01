@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "FIGYELMEZTETÉS\n\nFirmware ellenőrzőösszeg-hiba."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Frissítési mód"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "FIGYELMEZTETÉS\n\nHelytelen értékek károsíthatják a készüléket."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Véletlenszám-generátor"
 #define STRING_GAME "Sakk"
 #define STRING_STATISTICS "Statisztika"
-#define STRING_DATAMODE "Adatmód"
 
 // Pulses menu items
 #define STRING_SOUND "Hang"

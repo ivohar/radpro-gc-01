@@ -1,13 +1,15 @@
 # Releases
 
-## 4.0
+## 4.0 "Silver Lining"
 
-* Rad Pro is now organized into **apps**: History, Intervals, EMF meter (FNIRSI GC-03), Cloud chamber, Random generator, Chess, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
-* Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible.
+* Rad Pro is now organized into **apps**: History, Cloud chamber, EMF meter (FNIRSI GC-03), Random generator, Chess, Intervals, Statistics and Settings. Press **Select** in the measurement screens to open the app list, where the settings menu used to open.
+* Added the **Cloud chamber** app, which draws a track for every detected pulse, inspired by the instrument that made radiation visible. The display stays on in this app.
 * Added the **Intervals** app, which shows how much time passes between pulses, from 10 µs to 100 s.
 * **The controls are now the same everywhere**: the arrow keys change views, **Select** selects, **Back** goes back (in the measurement screens, it switches the secondary value), and holding **Back** resets the measurement. In History, the arrow keys change the time period.
+* Bosean FS-1000, Bosean FS-5000: In the measurement screens, the up key (FS-1000: **Mode**) now goes to the next view, and the down key (FS-1000: **Set**) switches the secondary value. On the Bosean FS-5000, **OK**, which used to switch it, turns the display off.
+* GQ GMC-800, GQ GMC-800V2: In the measurement screens, the up key now goes to the next view, the down key switches the secondary value, and **Back** turns the display off.
 * Alerts can now be dismissed in any app, by holding **Back**.
-* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using.
+* **Lock mode** now shows a lock screen with the essentials: the instantaneous rate and the cumulative dose (FNIRSI GC-03: also the electric and magnetic fields). Unlocking returns to the app you were using. The key that turns the display off now always works while locked.
 * On color displays, secondary values are now also colored when they are in alert.
 * Added support for the UNI-T UT334A.
 * Added **Roentgen** dose units (R/h and R), using the usual 1 R = 0.01 Sv (1 µSv/h = 100 µR/h). Voice alerts read Roentgen rates in µR/h without saying the unit.
@@ -15,11 +17,29 @@
 * The History scale now shows cps values below 1 as decimals (0.1 instead of 100 m).
 * When the battery runs out, the counter now gives three short beeps and vibrations as it powers off, following the alert sound and vibration settings.
 * Resetting the cumulative dose now asks for confirmation.
-* GQ GMC-800V2: The firmware now has 4 kB more space, taken from the data log. Download the data log before updating.
+* The keys that turn the pulse sound on and off now work only in the instantaneous rate, average rate and cumulative dose screens.
+* With the display off, the key press that turns it on no longer also moves the selection in menus and chess.
+* GQ GMC-800, GQ GMC-800V2: The History app no longer reads the instantaneous rate aloud, as it doesn't show it.
+* **USB auto power-on** now turns the counter on only when USB is connected. Before, a short press of the power key also turned it on.
+* FNIRSI GC-01: When powered from USB without a battery, the counter should no longer vibrate and wake the screen at random. As a result, it takes 2 to 3 seconds to notice that USB was unplugged.
+* FS2011, Bosean FS-600, Bosean FS-1000, FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Many languages now have a larger data log, especially Chinese, Japanese and Korean: 18 kB instead of 13 kB on the FS2011, and 3 kB instead of 1 kB on the FNIRSI GC-01 (CH32). Download the data log before installing 4.0 on these counters: in most cases, it is lost.
+* FNIRSI GC-01 (CH32): The text is now smooth in most languages, not only in English. In these languages, the data log is 4 kB instead of 5 kB.
+* The counter now shows **Update mode** while its firmware is being updated.
+* The Statistics screen now right-aligns the values, so labels have more room and are no longer cut in most cases.
+* Monochrome displays: The battery icon now shows a lightning bolt while USB is connected.
+* FS2011: Removed **Data mode**. With the USB-to-serial mod, communications are now enabled automatically while USB is connected.
+* FS2011, Bosean FS-600, Bosean FS-1000: Counting pulses now takes less processing time, and the processor runs at 16 MHz instead of 8 MHz, to keep up with rates of up to 100,000 cps. This uses slightly more battery.
+* FS2011: Added the `START bootloader` command, which allows updating over the serial port (see the developer's manual).
+* FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Added the `START bootloader` command, which allows updating over USB (see the developer's manual).
+* FNIRSI GC-01, FNIRSI GC-03, GQ GMC-800V2: Fixed firmware built with older versions of PlatformIO's CMSIS package, which did not start. The released firmware was not affected.
+* Bosean FS-600, Bosean FS-1000: Fixed the `START bootloader` command, which could not update the firmware.
+* FS2011, Bosean FS-600, Bosean FS-1000: The web installer can update these counters starting with Rad Pro 4.0. Installing 4.0 itself still requires an ST-LINK.
+* Bosean FS-5000 (from 3.0.2), GQ GMC-800: When updating to 4.0, the web installer keeps the settings, the cumulative dose and the tube life. Any other way of updating to 4.0 resets them, and installing with an ST-LINK also erases the data log: download it, and write down the dose and the tube life, before updating.
+* FNIRSI GC-01 (CH32): Added **chess**, except in Chinese, Japanese and Korean.
 * FNIRSI GC-01 (CH32): Removed the random generator, including `GET randomData`, to make room for the new features.
 * Custom builds can now leave out the Cloud chamber (`APP_CLOUDCHAMBER`), Intervals (`APP_INTERVALS`), the random generator (`APP_RNG`) and chess (`APP_CHESS`, previously `GAME`).
 * Improved the **Korean** translation.
-* Updated **mcu-renderer** to 1.0.21.
+* Updated **mcu-renderer** to 2.0.0, which makes the fonts smaller.
 
 AI Disclaimer: Claude Code was used for code and documentation review.
 

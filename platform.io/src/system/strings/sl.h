@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "OPOZORILO\n\nNapaka kontrolne vsote vdelane programske opreme."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Način posodabljanja"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "OPOZORILO\n\nNapačne vrednosti lahko poškodujejo napravo."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Naključni generator"
 #define STRING_GAME "Šah"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Način podatkov"
 
 // Pulses menu items
 #define STRING_SOUND "Zvok"

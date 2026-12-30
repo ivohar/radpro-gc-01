@@ -2,6 +2,8 @@
 
 This guide explains how to install **Rad Pro** on FNIRSI GC-03 Geiger counters.
 
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, download the data log before following this guide.
+
 ## What You'll Need
 
 * A **USB data cable** (charging-only cables will not work)
@@ -30,9 +32,10 @@ If successful, the screen will display:
 1. Connect the device to your computer.
 2. A **USB drive** should appear.
 3. Open the extracted firmware folder: `fnirsi-gc03/firmware/`
-4. Choose the correct firmware file: `radpro-fnirsi-gc03-[language]-x.y.z-install.bin`
+4. Choose the correct firmware file: `radpro-fnirsi-gc03-[language]-x.y.z.bin`
    * `[language]` is a two-letter code (e.g., `en`, `es`)
-5. Copy the file to the USB drive.
+5. **Wait at least 10 seconds after the drive appears.** Windows writes its own files to it first, which can damage the installation.
+6. Copy the file to the USB drive using File Explorer.
 
 The device will automatically reboot when the transfer completes.
 
@@ -48,12 +51,11 @@ After reboot, **Rad Pro is installed**.
 
 **Installation fails:**
 
-* Safely eject the drive and reconnect
-* Try copying the file again
+* Disconnect the device, enter update mode again, wait 10 seconds and copy the file again
 
 **Want to restore the original firmware?**
 
-* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process
+* Copy the stock firmware from the [firmware](firmware) folder to the device using the same process, including the 10-second wait
 
 ## Step 4: Basic Controls
 
@@ -94,7 +96,7 @@ Once installed, here are the essential controls:
 <!-- Calculated as follows:
 
 * With 1-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 4086 differential records/page [1 byte each])] = 171654 records
-* With 2-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 2043 differential records/page [2 byte each])] = 85188 records
+* With 2-byte differential values: [42 pages * (1 timestamp record/page [10 bytes] + 2043 differential records/page [2 byte each])] = 85848 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -103,7 +105,7 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **171,654 measurements**.
+Rad Pro stores up to **171,654 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 

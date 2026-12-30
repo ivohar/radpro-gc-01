@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "CẢNH BÁO\n\nLỗi kiểm tra tổng kiểm firmware."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Chế độ cập nhật"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "CẢNH BÁO\n\nGiá trị sai có thể làm hỏng thiết bị."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Tạo số ngẫu nhiên"
 #define STRING_GAME "Cờ vua"
 #define STRING_STATISTICS "Thống kê"
-#define STRING_DATAMODE "Chế độ dữ liệu"
 
 // Pulses menu items
 #define STRING_SOUND "Âm thanh"

@@ -28,9 +28,6 @@ void initGPIO(void)
 
 void initSystem(void)
 {
-    // Set SYSCLK to HSI16/2
-    modify_bits(RCC->CR, RCC_CR_HSIDIV_Msk, RCC_CR_HSIDIV_DIV2);
-
     // Set system clock
     setFastSystemClock(false);
 
@@ -42,7 +39,7 @@ void initSystem(void)
 }
 
 // Fast clock: PLL (HSI16 * 8 / 2) = 64 MHz, 2 flash wait states;
-// slow clock: HSISYS (HSI16 / 2) = 8 MHz, 0 wait states. APB is 4 MHz in both.
+// slow clock: HSISYS (HSI16) = 16 MHz, 0 wait states. APB is 8 MHz in both.
 #define FAST_AHB_FREQUENCY 64000000
 
 void setFastSystemClock(bool value)
@@ -63,7 +60,7 @@ void setFastSystemClock(bool value)
         // Configure SW, AHB, APB
         RCC->CFGR = RCC_CFGR_SW_HSI |    // Select HSI as system clock
                     RCC_CFGR_HPRE_DIV1 | // Set AHB clock: 64 MHz / 1 = 64 MHz
-                    RCC_CFGR_PPRE_DIV16; // Set APB clock: 64 MHz / 16 = 4 MHz
+                    RCC_CFGR_PPRE_DIV8;  // Set APB clock: 64 MHz / 8 = 8 MHz
 
         // Configure PLL
         RCC->PLLCFGR = RCC_PLLCFGR_PLLSRC_HSI |          // Set PLL source: HSI16
@@ -90,38 +87,17 @@ void setFastSystemClock(bool value)
 
         // Configure SW, AHB, APB
         RCC->CFGR = RCC_CFGR_SW_HSI |    // Select HSI as system clock
-                    RCC_CFGR_HPRE_DIV1 | // Set AHB clock: 8 MHz / 1 = 8 MHz
-                    RCC_CFGR_PPRE_DIV2;  // Set APB clock: 8 MHz / 2 = 4 MHz
+                    RCC_CFGR_HPRE_DIV1 | // Set AHB clock: 16 MHz / 1 = 16 MHz
+                    RCC_CFGR_PPRE_DIV2;  // Set APB clock: 16 MHz / 2 = 8 MHz
 
         // Update sys tick
         SysTick->LOAD = AHB_FREQUENCY / SYSTICK_FREQUENCY - 1;
     }
 }
 
-// Bootloader
-
-void startBootloader(void)
-{
-    // Disable interrupts
-    NVIC_DisableAllIRQs();
-    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk;
-    SysTick->VAL = 0;
-
-    // Set SYSCLK to HSI16/1
-    modify_bits(RCC->CR, RCC_CR_HSIDIV_Msk, RCC_CR_HSIDIV_DIV1);
-
-    // Jump to bootloader
-    __set_MSP(SYSTEM_VECTOR_TABLE->sp);
-    SYSTEM_VECTOR_TABLE->onReset();
-}
-
 // Communications
 
-#if defined(FS600)
-const char *const commId = "Bosean FS-600;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#elif defined(FS1000)
-const char *const commId = "Bosean FS-1000;" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
-#endif
+const char *const commId = DEVICE_NAME ";" FIRMWARE_NAME " " FIRMWARE_VERSION "/" LANGUAGE;
 
 // Keyboard
 

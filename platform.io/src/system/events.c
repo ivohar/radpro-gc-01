@@ -9,7 +9,8 @@
 
 #include <stdint.h>
 
-#include "../extras/rng.h"
+#include "../apps/cloudchamber.h"
+#include "../apps/rng.h"
 #include "../measurements/datalog.h"
 #include "../measurements/pulses.h"
 #include "../peripherals/adc.h"
@@ -292,6 +293,15 @@ void requestBacklightTrigger(void)
 {
     if (isLockModeEnabled())
         events.requestedBacklightTimer = LOCKMODE_BACKLIGHT_TICKS;
+#if defined(APP_CLOUDCHAMBER)
+    // The Cloud chamber is watched without pressing keys
+    else if (isCloudChamberViewShown()
+#if defined(DISPLAY_MONOCHROME)
+             && (settings.displaySleep != DISPLAY_SLEEP_ALWAYS_OFF)
+#endif
+    )
+        events.requestedBacklightTimer = displayTimerValues[DISPLAY_SLEEP_ALWAYS_ON];
+#endif
     else
         events.requestedBacklightTimer = displayTimerValues[settings.displaySleep];
     events.displayAwake = true;

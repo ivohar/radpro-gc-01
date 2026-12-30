@@ -13,10 +13,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "../ui/view.h"
+#include "../ui/menu.h"
 
-#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON) || defined(DATA_MODE)
+#if defined(BATTERY_REMOVABLE) || defined(USB_AUTOPOWER_ON)
 #define POWER_MENU
+#endif
+
+#if defined(POWER_MENU)
+extern const Menu powerMenu;
 #endif
 
 void initPower(bool value);
@@ -31,6 +35,7 @@ void clearResetFlags(void);
 void boot(void);
 void powerOn(void);
 void powerOff(void);
+void powerOffWithBatteryIndicator(bool batteryIndicator);
 bool isPoweredOn(void);
 
 void updatePowerState(void);
@@ -38,6 +43,5 @@ void updatePowerState(void);
 float getBatteryVoltage(void);
 uint8_t getBatteryLevel(void);
 
-void showPowerMenu(void);
 
 #endif

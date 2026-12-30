@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "HOIATUS\n\nPüsivara kontrollsumma viga."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Värskendusrežiim"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "HOIATUS\n\nValed väärtused võivad seadet kahjustada."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Juhuarvugeneraator"
 #define STRING_GAME "Male"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Andmerežiim"
 
 // Pulses menu items
 #define STRING_SOUND "Heli"

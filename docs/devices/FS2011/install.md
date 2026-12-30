@@ -2,6 +2,8 @@
 
 This guide explains how to install **Rad Pro** on FS2011 and YT-203B Geiger counters.
 
+If Rad Pro 4.0 or newer is already installed on your device and it has the USB-to-serial mod, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). Otherwise, if Rad Pro is already installed, following this guide erases the settings, the cumulative dose, the tube life and the data log: write down what you need and [download the data log](../../users-manual.md#43-export) first.
+
 ## What You'll Need
 
 * An **ST-LINK V2 programmer** (or compatible clone)
@@ -98,20 +100,6 @@ Rad Pro is flashed to the device.
 * **Windows:** drag the backup file onto `install.bat`
 * **Linux/macOS:** pass the backup file to `install.sh`
 
-### Updating Rad Pro
-
-To update Rad Pro without losing the data log, connect the ST-LINK as for the installation and run the update script instead of the installer:
-
-* **Windows:** double-click `update.bat`
-* **Linux:** run `./update.sh` in a terminal
-* **macOS:** open Terminal and run `update.sh`
-
-When prompted, enter the language of the installed firmware.
-
-The device's flash memory, including the data log, is first **backed up** into the `backup/` folder. The settings are also kept, unless the release notes say that the new version resets them.
-
-The update stops without changing the device if the installed firmware is older than Rad Pro 3.1, or if the new firmware stores the data log elsewhere in memory (which can happen when you choose a different language). In that case, [download the data log](../../users-manual.md#43-export) first, then use the installer.
-
 ## Step 5: Reassemble the Device
 
 * Disconnect the ST-LINK
@@ -167,6 +155,8 @@ Once installed, here are the essential controls:
 * MCU PA2 → converter RX
 * MCU PA3 → converter TX
 
+Communications are enabled automatically while the converter is connected to USB.
+
 ### Vibration feedback
 
 * Add a small vibration motor between Q5 output and 3.3 V
@@ -188,8 +178,8 @@ Once installed, here are the essential controls:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [21 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 21315 records
-* With 2-byte differential values: [21 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 10668 enrecordtries
+* With 1-byte differential values: [23 pages * (1 timestamp record/page [10 bytes] + 1014 differential records/page [1 byte each])] = 23345 records
+* With 2-byte differential values: [23 pages * (1 timestamp record/page [10 bytes] + 507 differential records/page [2 byte each])] = 11684 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -198,15 +188,15 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **21,315 measurements**.
+Rad Pro stores up to **23,345 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~444 days
-* **10-minute interval:** ~74 days
-* **1-minute interval:** ~14 days
-* **10-second interval:** ~59 hours
-* **1-second interval:** ~5 hours
+* **60-minute interval:** ~486 days
+* **10-minute interval:** ~81 days
+* **1-minute interval:** ~16 days
+* **10-second interval:** ~64 hours
+* **1-second interval:** ~6 hours
 
 ### Electrical Characteristics
 

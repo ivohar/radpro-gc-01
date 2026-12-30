@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ĮSPĖJIMAS\n\nPrograminės įrangos kontrolinės sumos klaida."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Naujinimo režimas"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ĮSPĖJIMAS\n\nNeteisingos reikšmės gali pakenkti įrenginiui."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Atsitiktinis generatorius"
 #define STRING_GAME "Šachmatai"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Duomenų režimas"
 
 // Pulses menu items
 #define STRING_SOUND "Garsas"
