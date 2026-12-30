@@ -240,6 +240,10 @@
 #define STRING_THEME_DAY "Dan"
 #define STRING_THEME_DUSK "Sumrak"
 #define STRING_THEME_NIGHT "Noć"
+#if defined(DISPLAY_EXTRA_COLOR_SCHEMES)
+// Display - FNIRSI enhancements menu items
+#define STRING_THEME_FNIRSI_BARBIE "Barbie"
+#endif
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "Razina"

@@ -241,6 +241,10 @@
 #define STRING_THEME_DAY "Diena"
 #define STRING_THEME_DUSK "Krēsla"
 #define STRING_THEME_NIGHT "Nakts"
+#if defined(DISPLAY_EXTRA_COLOR_SCHEMES)
+// Display - FNIRSI enhancements menu items
+#define STRING_THEME_FNIRSI_BARBIE "Barbie"
+#endif
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "Līmenis"

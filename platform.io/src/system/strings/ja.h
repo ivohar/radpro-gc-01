@@ -240,6 +240,10 @@
 #define STRING_THEME_DAY "昼"
 #define STRING_THEME_DUSK "夕暮"
 #define STRING_THEME_NIGHT "夜"
+#if defined(DISPLAY_EXTRA_COLOR_SCHEMES)
+// Display - FNIRSI enhancements menu items
+#define STRING_THEME_FNIRSI_BARBIE "Barbie"
+#endif
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "レベル"

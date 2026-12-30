@@ -240,6 +240,10 @@
 #define STRING_THEME_DAY "Päev"
 #define STRING_THEME_DUSK "Hämarik"
 #define STRING_THEME_NIGHT "Öö"
+#if defined(DISPLAY_EXTRA_COLOR_SCHEMES)
+// Display - FNIRSI enhancements menu items
+#define STRING_THEME_FNIRSI_BARBIE "Barbie"
+#endif
 
 // Display contrast menu items prefix (followed by a number from 1 to 8)
 #define STRING_CONTRAST_LEVEL "Tase"
