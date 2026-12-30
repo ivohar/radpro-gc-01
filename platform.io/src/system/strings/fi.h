@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "VAROITUS\n\nLaiteohjelmiston tarkistussumman epäonnistuminen."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Päivitystila"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "VAROITUS\n\nVäärät arvot voivat vahingoittaa laitetta."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Satunnaisgeneraattori"
 #define STRING_GAME "Shakki"
 #define STRING_STATISTICS "Tilastot"
-#define STRING_DATAMODE "Datatila"
 
 // Pulses menu items
 #define STRING_SOUND "Ääni"

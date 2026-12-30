@@ -97,7 +97,6 @@ def get_codepoint_set(text, codepoint_set=""):
 # Codepoint sets
 CODEPOINT_SET_SYMBOLS_MONOCHROME = "0x30-0x3e,0x41-0x46,0x49-0x4e,0x50-0x56"
 CODEPOINT_SET_SYMBOLS_COLOR = "0x30-0x3e,0x41-0x46"
-CODEPOINT_SET_SYMBOLS_COLOR_LOW = "0x30-0x3e"
 CODEPOINT_SET_LARGE = "0x2e,0x30-0x39,0x2012"
 
 # Common fonts
@@ -116,7 +115,7 @@ run_fontconv(
 )
 run_fontconv(
     "RadPro-Symbols.ttf",
-    CODEPOINT_SET_SYMBOLS_COLOR_LOW,
+    CODEPOINT_SET_SYMBOLS_COLOR,
     "font_symbols_color_2bpp.h",
     "font_symbols",
     pixels=24,
@@ -124,7 +123,7 @@ run_fontconv(
 )
 run_fontconv(
     "RadPro-Symbols.ttf",
-    CODEPOINT_SET_SYMBOLS_COLOR_LOW,
+    CODEPOINT_SET_SYMBOLS_COLOR,
     "font_symbols_color_1bpp.h",
     "font_symbols",
     pixels=24,
@@ -256,10 +255,10 @@ for language_file in Path("../platform.io/src/system/strings").glob("*.h"):
         font_small_color_21_descent = None
         font_small_color_21_cap_height = None
 
-    if language in ["en"]:
-        bpp_low = 2
-    else:
+    if language in ["bg", "el", "ru", "uk", "vi", "ja", "ko", "zh_CN"]:
         bpp_low = 1
+    else:
+        bpp_low = 2
 
     # Language-specific fonts
     run_fontconv(

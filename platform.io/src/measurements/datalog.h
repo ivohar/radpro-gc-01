@@ -14,6 +14,9 @@
 #include <stdint.h>
 
 #include "../measurements/pulses.h"
+#include "../ui/menu.h"
+
+extern const Menu datalogMenu;
 
 typedef struct {
     bool sessionStart;
@@ -35,6 +38,5 @@ void stopDatalogRead(void);
 bool isDatalogReadActive(void);
 bool readDatalog(DatalogRecord *record);
 
-void showDatalogMenu(void);
 
 #endif

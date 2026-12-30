@@ -338,6 +338,8 @@ if(RADPRO_BOARD STREQUAL "fnirsi-gc01_ch32f103r8")
         GC01
         FIRMWARE_BASE=0x08004000
         FIRMWARE_SIZE=0xb800
+        BOOTLOADER
+        BOOTLOADER_RAM
         START_POWERED
         USBD_ASM_DRIVER
         USB_PMASIZE=0x200
@@ -346,6 +348,7 @@ if(RADPRO_BOARD STREQUAL "fnirsi-gc01_ch32f103r8")
         KEYBOARD_KEY_POWER_OK
         DISPLAY_320X240
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         BUZZER
         VIBRATOR
         PULSE_LED
@@ -360,6 +363,8 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc01_apm32f103rb")
         GC01
         FIRMWARE_BASE=0x08004000
         FIRMWARE_SIZE=0xe000
+        BOOTLOADER
+        BOOTLOADER_RAM
         START_POWERED
         USBD_ASM_DRIVER
         USB_PMASIZE=0x200
@@ -368,6 +373,7 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc01_apm32f103rb")
         KEYBOARD_KEY_POWER_OK
         DISPLAY_320X240
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         BUZZER
         VIBRATOR
         PULSE_LED
@@ -384,6 +390,8 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc03")
         GC03
         FIRMWARE_BASE=0x08006000
         FIRMWARE_SIZE=0xe000
+        BOOTLOADER
+        BOOTLOADER_RAM
         USB_AUTOPOWER_ON
         USBD_ASM_DRIVER
         USB_PMASIZE=0x200
@@ -394,6 +402,7 @@ elseif(RADPRO_BOARD STREQUAL "fnirsi-gc03")
         KEYBOARD_KNOB
         DISPLAY_240X320
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         BUZZER
         VIBRATOR
         PULSE_LED
@@ -411,15 +420,18 @@ elseif(RADPRO_BOARD STREQUAL "fs2011-stm32f051c8" OR RADPRO_BOARD STREQUAL "fs20
         FS2011
         FIRMWARE_BASE=0x08000000
         FIRMWARE_SIZE=0xa800
+        BOOTLOADER
+        BOOTLOADER_RAM
+        PWR_USB_USART
         FAST_SYSTEM_CLOCK
         BATTERY_REMOVABLE
         TUBE_HV_PWM
         KEYBOARD_5_KEYS
         DISPLAY_128X64
         DISPLAY_MONOCHROME
+        MCURENDERER_GLYPH_WIDTH_MAX=32
         BUZZER
         VIBRATOR
-        DATA_MODE
         APP_CLOUDCHAMBER
         APP_INTERVALS
         APP_RNG
@@ -431,6 +443,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs600")
         FIRMWARE_BASE=0x08000000
         FIRMWARE_SIZE=0xa800
         BOOTLOADER
+        BOOTLOADER_RAM
         FAST_SYSTEM_CLOCK
         BATTERY_REMOVABLE
         PWR_USB
@@ -439,6 +452,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs600")
         KEYBOARD_KEY_POWER_OK
         DISPLAY_128X64
         DISPLAY_MONOCHROME
+        MCURENDERER_GLYPH_WIDTH_MAX=32
         BUZZER
         PULSE_LED
         APP_CLOUDCHAMBER
@@ -452,6 +466,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs1000")
         FIRMWARE_BASE=0x08000000
         FIRMWARE_SIZE=0xa800
         BOOTLOADER
+        BOOTLOADER_RAM
         FAST_SYSTEM_CLOCK
         BATTERY_REMOVABLE
         PWR_USB
@@ -459,6 +474,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs1000")
         KEYBOARD_2_KEYS
         DISPLAY_128X64
         DISPLAY_MONOCHROME
+        MCURENDERER_GLYPH_WIDTH_MAX=32
         BUZZER
         PULSE_LED
         APP_CLOUDCHAMBER
@@ -478,6 +494,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs5000")
         PWR_USB
         KEYBOARD_3_KEYS
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         BUZZER
         VIBRATOR
         PULSE_LED
@@ -500,6 +517,7 @@ elseif(RADPRO_BOARD STREQUAL "bosean-fs5000_landscape")
         PWR_USB
         KEYBOARD_3_KEYS
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         BUZZER
         VIBRATOR
         PULSE_LED
@@ -522,6 +540,7 @@ elseif(RADPRO_BOARD STREQUAL "gq-gmc800")
         TUBE_HV_PWM
         KEYBOARD_4_KEYS
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         DISPLAY_125PPI
         PULSE_LED_EN
         ALERT_LED_EN
@@ -546,6 +565,7 @@ elseif(RADPRO_BOARD STREQUAL "gq-gmc800_landscape")
         TUBE_HV_PWM
         KEYBOARD_4_KEYS
         DISPLAY_COLOR
+        MCURENDERER_GLYPH_WIDTH_MAX=64
         DISPLAY_125PPI
         PULSE_LED_EN
         ALERT_LED_EN
@@ -647,6 +667,12 @@ if(_pio_env_section)
         endif()
         set(RADPRO_PIO_${_key} "${_value}")
         list(APPEND RADPRO_LANGUAGE_DEFINITIONS "${_key}=${_value}")
+    endforeach()
+    # Some languages also enable extra apps, e.g.  -DAPP_CHESS
+    string(REGEX MATCHALL "-D[ \t]*APP_[A-Z0-9_]+" _pio_apps "${_pio_env_section}")
+    foreach(_app IN LISTS _pio_apps)
+        string(REGEX REPLACE "^-D[ \t]*" "" _app "${_app}")
+        list(APPEND RADPRO_LANGUAGE_DEFINITIONS "${_app}")
     endforeach()
     set(RADPRO_LANGUAGE_CONFIG_SOURCE "platformio.ini [env:${RADPRO_PIO_ENV}]")
 else()

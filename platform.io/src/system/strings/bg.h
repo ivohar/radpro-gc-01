@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ВНИМАНИЕ\n\nНеуспех при проверка на фърмуера."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Режим на актуализация"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ВНИМАНИЕ\n\nГрешни стойности могат да повредят устройството."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Случаен генератор"
 #define STRING_GAME "Шах"
 #define STRING_STATISTICS "Статистика"
-#define STRING_DATAMODE "Режим на данни"
 
 // Pulses menu items
 #define STRING_SOUND "Звук"

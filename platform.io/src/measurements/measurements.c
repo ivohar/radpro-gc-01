@@ -10,11 +10,11 @@
 #include <assert.h>
 #include <float.h>
 
+#include "../apps/intervals.h"
 #include "../measurements/average.h"
 #include "../measurements/cumulative.h"
 #include "../measurements/electricfield.h"
 #include "../measurements/instantaneous.h"
-#include "../measurements/intervals.h"
 #include "../measurements/magneticfield.h"
 #include "../peripherals/display.h"
 #include "../peripherals/keyboard.h"
@@ -64,11 +64,6 @@ static struct
     bool soundIconActive;
 } measurements;
 
-static const Menu alertsMenu;
-static const Menu alertIndicationMenu;
-
-static const Menu measurementsMenu;
-
 // Measurements
 
 typedef void MeasurementViewHandler(void);
@@ -92,7 +87,7 @@ typedef struct
 static const MeasurementViewHandlers measurementViews[] = {
     MEASUREMENT_VIEW(drawInstantaneousRateView, advanceInstantaneousRateTab, clearInstantaneousRate, playVoiceInstantaneousRate),
     MEASUREMENT_VIEW(drawAverageRateView, advanceAverageRateTab, clearAverageRate, playVoiceAverageRate),
-    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearAlertView, playVoiceCumulativeDose),
+    MEASUREMENT_VIEW(drawCumulativeDoseView, advanceCumulativeDoseTab, showCumulativeDoseClearNotification, playVoiceCumulativeDose),
 #if defined(EMFMETER)
     MEASUREMENT_VIEW(drawElectricFieldView, advanceElectricFieldTab, clearElectricField, NULL),
     MEASUREMENT_VIEW(drawMagneticFieldView, advanceMagneticFieldTab, clearMagneticField, NULL),
@@ -127,11 +122,6 @@ void resetMeasurements(void)
     resetElectricField();
     resetMagneticField();
 #endif
-
-    selectMenuItem(&alertsMenu, 0);
-    selectMenuItem(&alertIndicationMenu, 0);
-
-    selectMenuItem(&measurementsMenu, 0);
 }
 
 static void updateMeasurementsDevices(void)
@@ -151,10 +141,10 @@ void setMeasurementsEnabled(bool value)
 {
     measurements.enabled = value;
 
-    setTubeHVEnabled(value);
 #if defined(APP_INTERVALS)
     startIntervals();
 #endif
+    setTubeHVEnabled(value);
 
     updateMeasurementsDevices();
 
@@ -480,34 +470,13 @@ void showEMFMeterView(void)
 }
 #endif
 
-void onMeasurementAppEvent(ViewEvent event)
+#if !defined(KEYBOARD_5_KEYS)
+bool isHomeScreen(void)
 {
-    switch (event)
-    {
-    case EVENT_KEY_BACK:
-        measurements.soundIconActive = false;
-
-        showAppsMenu();
-
-        break;
-
-    case EVENT_KEY_TOGGLEPULSESOUND:
-        measurements.soundIconActive = true;
-
-        settings.pulseSound = !settings.pulseSound;
-
-#if defined(PULSESOUND_ENABLE)
-        updatePulseSoundEnable();
-#endif
-
-        triggerVibration();
-
-        break;
-
-    default:
-        break;
-    }
+    return isViewShown(onMeasurementViewEvent) &&
+           (measurements.app == MEASUREMENTS_APP_RADIATION);
 }
+#endif
 
 static void onMeasurementViewEvent(ViewEvent event)
 {
@@ -517,13 +486,25 @@ static void onMeasurementViewEvent(ViewEvent event)
     const MeasurementViewHandlers *view = &measurementViews[firstView + viewIndex];
 
     // Radiation is the home screen, with nothing to go back to: Select opens
-    // the app list, and Back does what Select does in the other apps
+    // the app list, and Back does what Select does in the other apps. With
+    // fewer than 5 keys, Up goes through the views and Down does what Select does
+    // in the other apps; Back does nothing with 2 and 3 keys, where it is a hold,
+    // and turns the display off with 4 keys (see updateView()).
     if (app == MEASUREMENTS_APP_RADIATION)
     {
         if (event == EVENT_KEY_SELECT)
             event = EVENT_KEY_BACK;
+#if !defined(KEYBOARD_5_KEYS)
+        else if (event == EVENT_KEY_UP)
+            event = EVENT_KEY_DOWN;
+        else if (event == EVENT_KEY_DOWN)
+            event = EVENT_KEY_SELECT;
+        else if (event == EVENT_KEY_BACK)
+            return;
+#else
         else if (event == EVENT_KEY_BACK)
             event = EVENT_KEY_SELECT;
+#endif
     }
 
     switch (event)
@@ -532,6 +513,13 @@ static void onMeasurementViewEvent(ViewEvent event)
         view->onSelect();
 
         requestViewUpdate();
+
+        break;
+
+    case EVENT_KEY_BACK:
+        measurements.soundIconActive = false;
+
+        showAppsMenu();
 
         break;
 
@@ -552,6 +540,25 @@ static void onMeasurementViewEvent(ViewEvent event)
 
         break;
 
+    case EVENT_KEY_TOGGLEPULSESOUND:
+#if defined(EMFMETER)
+        // Only in the home screen
+        if (app != MEASUREMENTS_APP_RADIATION)
+            break;
+#endif
+
+        measurements.soundIconActive = true;
+
+        settings.pulseSound = !settings.pulseSound;
+
+#if defined(PULSESOUND_ENABLE)
+        updatePulseSoundEnable();
+#endif
+
+        triggerVibration();
+
+        break;
+
 #if defined(VOICE)
     case EVENT_KEY_PLAY:
         if (view->onPlay)
@@ -566,219 +573,88 @@ static void onMeasurementViewEvent(ViewEvent event)
         break;
 
     default:
-        onMeasurementAppEvent(event);
-
         break;
     }
 }
 
 // Alert indication menu
 
-enum
-{
+static const MenuToggle alertIndicationMenuOptions[] = {
 #if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    ALERTINDICATION_MENU_SOUND,
+    {STRING_SOUND, SETTING_OFFSET(alertSound)},
 #endif
 #if defined(VOICE)
-    ALERTINDICATION_MENU_VOICE,
+    {STRING_VOICE, SETTING_OFFSET(alertVoice)},
 #endif
 #if defined(VIBRATOR)
-    ALERTINDICATION_MENU_VIBRATION,
+    {STRING_VIBRATION, SETTING_OFFSET(alertVibration)},
 #endif
 #if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    ALERTINDICATION_MENU_PULSELED,
+    {STRING_PULSE_LED, SETTING_OFFSET(alertPulseLED)},
 #endif
-    ALERTINDICATION_MENU_DISPLAYFLASH,
+    {STRING_DISPLAY_FLASH, SETTING_OFFSET(alertDisplayFlash)},
 };
 
-static cstring alertIndicationMenuOptions[] = {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    STRING_SOUND,
-#endif
-#if defined(VOICE)
-    STRING_VOICE,
-#endif
-#if defined(VIBRATOR)
-    STRING_VIBRATION,
-#endif
 #if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    STRING_PULSE_LED,
-#endif
-    STRING_DISPLAY_FLASH,
-};
-
-static const char *onAlertIndicationMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case ALERTINDICATION_MENU_SOUND:
-        *menuStyle = settings.alertSound;
-
-        break;
-#endif
-
-#if defined(VOICE)
-    case ALERTINDICATION_MENU_VOICE:
-        *menuStyle = settings.alertVoice;
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case ALERTINDICATION_MENU_VIBRATION:
-        *menuStyle = settings.alertVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    case ALERTINDICATION_MENU_PULSELED:
-        *menuStyle = settings.alertPulseLED;
-
-        break;
-#endif
-
-    case ALERTINDICATION_MENU_DISPLAYFLASH:
-        *menuStyle = settings.alertDisplayFlash;
-
-        break;
-    }
-
-    return getString(alertIndicationMenuOptions[index]);
-}
-
 static void onAlertIndicationMenuSelect(menu_size_t index)
 {
-    switch (index)
-    {
-#if defined(BUZZER) || defined(PULSESOUND_ENABLE)
-    case ALERTINDICATION_MENU_SOUND:
-        settings.alertSound = !settings.alertSound;
-
-        break;
-#endif
-
-#if defined(VOICE)
-    case ALERTINDICATION_MENU_VOICE:
-        settings.alertVoice = !settings.alertVoice;
-
-        break;
-#endif
-
-#if defined(VIBRATOR)
-    case ALERTINDICATION_MENU_VIBRATION:
-        settings.alertVibration = !settings.alertVibration;
-
-        break;
-#endif
-
-#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
-    case ALERTINDICATION_MENU_PULSELED:
-        settings.alertPulseLED = !settings.alertPulseLED;
-
-        updateLED();
-
-        break;
-#endif
-
-    case ALERTINDICATION_MENU_DISPLAYFLASH:
-        settings.alertDisplayFlash = !settings.alertDisplayFlash;
-
-        break;
-    }
+    updateLED();
 }
+#endif
 
 static MenuState alertIndicationMenuState;
 
 static const Menu alertIndicationMenu = {
-    STRING_INDICATION,
-    &alertIndicationMenuState,
-    ARRAY_SIZE(alertIndicationMenuOptions),
-    onAlertIndicationMenuGetOption,
-    onAlertIndicationMenuSelect,
-    showAlertsMenu,
+    .title = STRING_INDICATION,
+    .state = &alertIndicationMenuState,
+    MENU_TOGGLES(alertIndicationMenuOptions),
+#if defined(PULSE_LED) || defined(ALERT_LED) || defined(PULSE_LED_EN) || defined(ALERT_LED_EN)
+    .onSelect = onAlertIndicationMenuSelect,
+#endif
+    .parent = &alertsMenu,
 };
 
 // Alerts menu
 
-static const MenuOption alertsMenuOptions[] = {
-    {STRING_INDICATION, &alertIndicationMenu},
-    {STRING_RATE_WARNING, &rateWarningMenu},
-    {STRING_RATE_ALARM, &rateAlarmMenu},
-    {STRING_DOSE_WARNING, &doseWarningMenu},
-    {STRING_DOSE_ALARM, &doseAlarmMenu},
+static const Menu *const alertsMenuOptions[] = {
+    &alertIndicationMenu,
+    &rateWarningMenu,
+    &rateAlarmMenu,
+    &doseWarningMenu,
+    &doseAlarmMenu,
 #if defined(EMFMETER)
-    {STRING_ELECTRIC_FIELD_ALARM, &electricFieldAlarmMenu},
-    {STRING_MAGNETIC_FIELD_ALARM, &magneticFieldAlarmMenu},
+    &electricFieldAlarmMenu,
+    &magneticFieldAlarmMenu,
 #endif
 };
-
-static const char *onAlertsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(alertsMenuOptions[index].title);
-}
-
-static void onAlertsMenuSelect(menu_size_t index)
-{
-    showMenu(alertsMenuOptions[index].menu);
-}
 
 static MenuState alertsMenuState;
 
-static const Menu alertsMenu = {
-    STRING_ALERTS,
-    &alertsMenuState,
-    ARRAY_SIZE(alertsMenuOptions),
-    onAlertsMenuGetOption,
-    onAlertsMenuSelect,
-    showSettingsMenu,
+const Menu alertsMenu = {
+    .title = STRING_ALERTS,
+    .state = &alertsMenuState,
+    MENU_SUBMENUS(alertsMenuOptions),
+    .parent = &settingsMenu,
 };
-
-void showAlertsMenu(void)
-{
-    showMenu(&alertsMenu);
-}
 
 // Measurements menu
 
-static const MenuOption measurementsMenuOptions[] = {
-    {STRING_SOURCE_COMPENSATION, &sourceCompensationMenu},
-    {STRING_DOSE_UNITS, &doseUnitsMenu},
-    {STRING_SECONDARY_DOSE_UNITS, &secondaryDoseUnitsMenu},
+static const Menu *const measurementsMenuOptions[] = {
+    &sourceCompensationMenu,
+    &doseUnitsMenu,
+    &secondaryDoseUnitsMenu,
 #if defined(EMFMETER)
-    {STRING_MAGNETIC_FIELD_UNITS, &magneticFieldUnitsMenu},
+    &magneticFieldUnitsMenu,
 #endif
-    {STRING_INSTANTANEOUS, &instantaneousMenu},
-    {STRING_AVERAGE, &averageMenu},
+    &instantaneousMenu,
+    &averageMenu,
 };
-
-static const char *onMeasurementsMenuGetOption(menu_size_t index, MenuStyle *menuStyle)
-{
-    *menuStyle = MENUSTYLE_SUBMENU;
-
-    return getString(measurementsMenuOptions[index].title);
-}
-
-static void onMeasurementsMenuSelect(menu_size_t index)
-{
-    showMenu(measurementsMenuOptions[index].menu);
-}
 
 static MenuState measurementsMenuState;
 
-static const Menu measurementsMenu = {
-    STRING_MEASUREMENTS,
-    &measurementsMenuState,
-    ARRAY_SIZE(measurementsMenuOptions),
-    onMeasurementsMenuGetOption,
-    onMeasurementsMenuSelect,
-    showSettingsMenu,
+const Menu measurementsMenu = {
+    .title = STRING_MEASUREMENTS,
+    .state = &measurementsMenuState,
+    MENU_SUBMENUS(measurementsMenuOptions),
+    .parent = &settingsMenu,
 };
-
-void showMeasurementsMenu(void)
-{
-    showMenu(&measurementsMenu);
-}

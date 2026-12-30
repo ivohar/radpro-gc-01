@@ -80,6 +80,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "BRĪDINĀJUMS\n\nProgrammaparatūras kontrolsummas kļūda."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Atjaunināšanas režīms"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "BRĪDINĀJUMS\n\nNepareizas vērtības var sabojāt ierīci."
 
@@ -136,7 +139,6 @@
 #define STRING_RANDOM_GENERATOR "Nejaušo skaitļu ģenerators"
 #define STRING_GAME "Šahs"
 #define STRING_STATISTICS "Statistika"
-#define STRING_DATAMODE "Datu režīms"
 
 // Pulses menu items
 #define STRING_SOUND "Skaņa"

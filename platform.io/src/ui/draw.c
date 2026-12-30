@@ -323,6 +323,14 @@ static const mr_color_t displayColors[][3] = {
 
 #endif
 
+#if defined(MCURENDERER_GLYPH_WIDTH_MAX)
+static_assert((FONT_SMALL_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_MEDIUM_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_LARGE_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX) &&
+                  (FONT_SYMBOLS_BOUNDINGBOX_WIDTH <= MCURENDERER_GLYPH_WIDTH_MAX),
+              "Fonts must fit in MCURENDERER_GLYPH_WIDTH_MAX");
+#endif
+
 // Definitions
 
 const mr_rectangle_t contentRectangle = {
@@ -630,7 +638,12 @@ void setupBatteryIcon(char *text)
     ColorIndex colorIndex;
     uint8_t level = getBatteryLevel();
 
+    // Without colors, the charging icons show that USB is connected
+#if defined(DISPLAY_MONOCHROME)
+    if (isUSBPowered())
+#else
     if (isBatteryCharging())
+#endif
     {
         colorIndex = COLOR_RUNNING;
         level = chargingIcons[level];

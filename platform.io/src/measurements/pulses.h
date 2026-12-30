@@ -24,6 +24,7 @@ extern const Menu doseAlarmMenu;
 
 extern const Menu doseUnitsMenu;
 extern const Menu secondaryDoseUnitsMenu;
+extern const Menu pulsesMenu;
 
 typedef struct
 {
@@ -75,10 +76,10 @@ void setTubeTime(uint32_t value);
 uint32_t getTubeTime(void);
 void setTubePulseCount(uint32_t value);
 uint32_t getTubePulseCount(void);
+uint32_t getIndicatedPulseCount(void);
 float getTubeDeadTime(void);
 AlertLevel getTubeFaultAlertLevel(void);
 bool isTubeFaultAlertTriggered(void);
 
-void showPulsesMenu(void);
 
 #endif

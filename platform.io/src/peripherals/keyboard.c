@@ -10,6 +10,8 @@
 #include <assert.h>
 #include <stdint.h>
 
+#include "../apps/intervals.h"
+#include "../measurements/measurements.h"
 #include "../peripherals/keyboard.h"
 #include "../system/cmath.h"
 #include "../system/events.h"
@@ -62,13 +64,9 @@ static struct
     volatile ViewEvent eventQueue[EVENT_QUEUE_SIZE];
 } keyboard;
 
-#if defined(VOICE)
-// The lock screen, which may cover a menu, plays the voice like the
-// measurement views
+// The lock screen, which may cover a menu, turns the display off and plays the
+// voice like the measurement views
 #define IS_MEASUREMENT_MODE() ((keyboard.mode == KEYBOARD_MODE_MEASUREMENT) || isLockModeEnabled())
-#else
-#define IS_MEASUREMENT_MODE() (keyboard.mode == KEYBOARD_MODE_MEASUREMENT)
-#endif
 
 // Key map
 //
@@ -85,8 +83,8 @@ static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
     if (ticks < KEY_PRESSED_SHORT)
         return (key == KEY_LEFT) ? EVENT_KEY_UP : EVENT_KEY_DOWN;
 
-    // Longer: EVENT_KEY_RESET (see getKeyHoldEvent)
-    if ((ticks < KEY_PRESSED_LONG) && (key == KEY_LEFT))
+    // See getKeyHoldEvent()
+    if ((ticks < KEY_PRESSED_LONG) && (key == KEY_LEFT) && isAlertPending())
         return EVENT_KEY_BACK;
 
     return EVENT_NONE;
@@ -96,6 +94,10 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_SHORT)
     {
+        // During an alert, going back waits for the release: a long press
+        // dismisses the alert
+        if ((keysDown == K(KEY_LEFT)) && !isAlertPending())
+            return EVENT_KEY_BACK;
         if (keysDown == K(KEY_RIGHT))
             return EVENT_KEY_SELECT;
     }
@@ -103,7 +105,7 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
     {
         if (keysDown == (K(KEY_LEFT) | K(KEY_RIGHT)))
             return EVENT_KEY_TOGGLELOCK;
-        if (key == KEY_LEFT)
+        if ((key == KEY_LEFT) && (isAlertPending() || isHomeScreen()))
             return EVENT_KEY_RESET;
     }
 
@@ -124,11 +126,11 @@ static ViewEvent getKeyReleaseEvent(Key key, uint32_t ticks)
 
     if (ticks < KEY_PRESSED_LONG)
     {
-        // Longer: EVENT_KEY_RESET (see getKeyHoldEvent)
-        if (key == KEY_LEFT)
-            return EVENT_KEY_BACK;
         if (key == KEY_OK)
-            return EVENT_KEY_SELECT;
+            return (isHomeScreen() || isLockModeEnabled()) ? EVENT_KEY_TOGGLEBACKLIGHT : EVENT_KEY_SELECT;
+        // See getKeyHoldEvent()
+        if ((key == KEY_LEFT) && isAlertPending())
+            return EVENT_KEY_BACK;
     }
 
     return EVENT_NONE;
@@ -138,7 +140,11 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
 {
     if (ticks == KEY_PRESSED_SHORT)
     {
-        if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == K(KEY_RIGHT))
+        // During an alert, going back waits for the release: a long press
+        // dismisses the alert
+        if ((keysDown == K(KEY_LEFT)) && !isAlertPending())
+            return EVENT_KEY_BACK;
+        if (keysDown == K(KEY_RIGHT))
             return EVENT_KEY_SELECT;
     }
     else if (ticks == KEY_PRESSED_LONG)
@@ -147,10 +153,15 @@ static ViewEvent getKeyHoldEvent(Key key, uint32_t keysDown, uint32_t ticks)
             return EVENT_KEY_TOGGLELOCK;
         if (keysDown & K(KEY_OK))
             return EVENT_KEY_POWER;
-        if ((keysDown & (K(KEY_LEFT) | K(KEY_RIGHT))) == (K(KEY_LEFT) | K(KEY_RIGHT)))
+        if (keysDown == (K(KEY_LEFT) | K(KEY_RIGHT)))
             return EVENT_KEY_TOGGLEPULSESOUND;
-        if (keysDown & K(KEY_LEFT))
+        if ((key == KEY_LEFT) && (isAlertPending() || isHomeScreen()))
             return EVENT_KEY_RESET;
+#if defined(APP_INTERVALS)
+        // Here, the left key goes back before a long press
+        if ((key == KEY_RIGHT) && !isAlertPending() && isIntervalsViewShown())
+            return EVENT_KEY_RESET;
+#endif
     }
 
     return EVENT_NONE;
@@ -318,12 +329,24 @@ static void onKeyPressed(Key key, bool poweredOn)
     wasSleeping &= (settings.displaySleep != DISPLAY_SLEEP_ALWAYS_OFF);
 #endif
 
+    bool firstKey = (keyboard.pressedKey == KEY_NONE);
+
     keyboard.pressedKey = key;
     keyboard.pressedTicks = 0;
     keyboard.wasSleeping = wasSleeping;
 
     if (!poweredOn)
         return;
+
+    // The key press that wakes the display does nothing else. With two keys
+    // pressed at once, a second event would turn the display off again.
+    if (wasSleeping)
+    {
+        if (firstKey)
+            enqueueEvent(EVENT_KEY_TOGGLEBACKLIGHT);
+
+        return;
+    }
 
 #if defined(KEYBOARD_MODES)
     keyboard.nextRepeatTick = KEY_REPEAT_START;
@@ -333,13 +356,8 @@ static void onKeyPressed(Key key, bool poweredOn)
         ((key == KEY_UP) || (key == KEY_DOWN)))
     {
         enqueueEvent(EVENT_KEY_START + key);
-
-        return;
     }
 #endif
-
-    if (wasSleeping)
-        enqueueEvent(EVENT_KEY_TOGGLEBACKLIGHT);
 }
 
 static void onKeyReleased(bool poweredOn)
@@ -419,6 +437,16 @@ void onKeyboardUpdate(void)
     if (keyboard.pressedKey != KEY_NONE)
         onKeyHeld(keysDown, poweredOn);
 }
+
+#if !defined(KEYBOARD_MODES)
+// Holds act before the key is released: the rest of the key press must not act
+// on the new view. The power key can still power off.
+void cancelKeyPress(void)
+{
+    if (keyboard.pressedKey != KEY_POWER)
+        keyboard.pressedKey = KEY_NONE;
+}
+#endif
 
 #if defined(KEYBOARD_MODES)
 NOINLINE void setKeyboardMode(KeyboardMode mode)

@@ -11,7 +11,7 @@
 #include <emscripten.h>
 #endif
 
-#include "extras/game.h"
+#include "apps/game.h"
 #include "measurements/datalog.h"
 #include "peripherals/adc.h"
 #include "peripherals/comm.h"
@@ -40,6 +40,14 @@ static void simulateFrame(void)
         updateGame();
 #endif
     }
+}
+#endif
+
+#if !defined(SIMULATOR)
+// Called by the startup code. There are no static constructors, so the C
+// library's version and the compiler's startup files are left out.
+__attribute__((used)) void __libc_init_array(void)
+{
 }
 #endif
 

@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ΠΡΟΕΙΔΟΠΟΙΗΣΗ\n\nΑποτυχία ελέγχου αθροίσματος υλικολογισμικού."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Λειτουργία ενημέρωσης"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ΠΡΟΕΙΔΟΠΟΙΗΣΗ\n\nΛανθασμένες τιμές μπορεί να βλάψουν τη συσκευή."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Γεννήτρια τυχαίων"
 #define STRING_GAME "Σκάκι"
 #define STRING_STATISTICS "Στατιστικά"
-#define STRING_DATAMODE "Λειτουργία δεδομένων"
 
 // Pulses menu items
 #define STRING_SOUND "Ήχος"

@@ -2,7 +2,7 @@
 
 This guide explains how to install **Rad Pro** on Bosean FS-600 and FS-1000 Geiger counters.
 
-If Rad Pro is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/).
+If Rad Pro 4.0 or newer is already installed on your device, you can upgrade using the [Rad Pro web installer](https://gissio.github.io/radpro-installer/). If you have an older version of Rad Pro, following this guide erases the settings, the cumulative dose, the tube life and the data log: write down what you need and [download the data log](../../users-manual.md#43-export) first.
 
 ## What You'll Need
 
@@ -77,20 +77,6 @@ Rad Pro is flashed to the device.
 * **Windows:** drag the backup file onto `install.bat`
 * **Linux/macOS:** pass the backup file to `install.sh`
 
-### Updating Rad Pro
-
-To update Rad Pro without losing the data log, connect the ST-LINK as for the installation and run the update script instead of the installer:
-
-* **Windows:** double-click `update.bat`
-* **Linux:** run `./update.sh` in a terminal
-* **macOS:** open Terminal and run `update.sh`
-
-When prompted, enter the language of the installed firmware.
-
-The device's flash memory, including the data log, is first **backed up** into the `backup/` folder. The settings are also kept, unless the release notes say that the new version resets them.
-
-The update stops without changing the device if the installed firmware is older than Rad Pro 3.1, or if the new firmware stores the data log elsewhere in memory (which can happen when you choose a different language). In that case, [download the data log](../../users-manual.md#43-export) first, then use the installer.
-
 ## Step 5: Reassemble the Device
 
 * Disconnect the ST-LINK
@@ -106,6 +92,7 @@ Once installed, here are the essential controls:
 
 * **Press Up / Down:** Change view / navigate menus
 * **Press Right:** Select / open the app list
+* **Press OK:** Select (in menus)
 * **Press Back:** Go back / switch secondary display
 
 #### System
@@ -113,7 +100,7 @@ Once installed, here are the essential controls:
 * **Hold OK:** Power on/off
 * **Hold Back + OK:** Toggle lock mode
 
-### Measurement Screen
+#### Measurement Screen
 
 * **Hold Back:** Reset measurement / dismiss alerts (in any app)
 * **Hold Right:** Toggle pulse sound
@@ -127,17 +114,19 @@ Once installed, here are the essential controls:
 
 #### Navigation
 
-* **Press Mode / Set:** Change view / navigate menus
+* **Press Mode / Set:** Navigate menus
 * **Short Hold Set:** Select / open the app list
-* **Short Hold Mode:** Go back / switch secondary display
+* **Short Hold Mode:** Go back
 
 #### System
 
 * **Long Hold Set:** Power on/off
 * **Long Hold Mode + Set:** Toggle lock mode
 
-### Measurement Screen
+#### Measurement Screen
 
+* **Press Mode:** Change view
+* **Press Set:** Switch secondary display
 * **Long Hold Mode:** Reset measurement / dismiss alerts (in any app)
 
 #### Random generator
@@ -157,8 +146,8 @@ Once installed, here are the essential controls:
 
 <!-- Calculated as follows:
 
-* With 1-byte differential values: [42 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 85386 records
-* With 2-byte differential values: [42 pages * (1 timestamp record/page [16 bytes] + 1016 differential records/page [2 byte each])] = 42714 records
+* With 1-byte differential values: [43 pages * (1 timestamp record/page [16 bytes] + 2032 differential records/page [1 byte each])] = 87419 records
+* With 2-byte differential values: [43 pages * (1 timestamp record/page [16 bytes] + 1016 differential records/page [2 byte each])] = 43731 records
 
 * 60-minute and 10-minute intervals require 2-byte differential values.
 * 1-minute intervals and less require 1-byte differential values.
@@ -167,15 +156,15 @@ Once installed, here are the essential controls:
 
 ### Data Storage Capacity
 
-Rad Pro stores up to **85,386 measurements**.
+Rad Pro stores up to **87,419 measurements** (fewer in some languages).
 
 At typical background radiation (~20 CPM), this corresponds to:
 
-* **60-minute interval:** ~1779 days
-* **10-minute interval:** ~296 days
-* **1-minute interval:** ~59 days
-* **10-second interval:** ~9 days
-* **1-second interval:** ~23 hours
+* **60-minute interval:** ~1822 days
+* **10-minute interval:** ~303 days
+* **1-minute interval:** ~60 days
+* **10-second interval:** ~10 days
+* **1-second interval:** ~24 hours
 
 ### Electrical Characteristics
 

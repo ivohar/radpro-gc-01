@@ -20,21 +20,8 @@
 #define STATISTICS_TOPMARGIN_HEIGHT ((CONTENT_HEIGHT - STATISTICS_LINES_HEIGHT) / 2)
 #define STATISTICS_BOTTOMMARGIN_HEIGHT (CONTENT_HEIGHT - STATISTICS_TOPMARGIN_HEIGHT - STATISTICS_LINES_HEIGHT)
 #define STATISTICS_KEY_LEFT 0
-#if defined(DISPLAY_128X64)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#elif defined(DISPLAY_320X240)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#elif defined(DISPLAY_240X320)
-#if defined(DISPLAY_125PPI)
-#define STATISTICS_KEY_WIDTH (CONTENT_WIDTH / 2 - FONT_SMALL_LINE_HEIGHT / 2)
-#else
-#define STATISTICS_KEY_WIDTH 72
-#endif
-#endif
 #define STATISTICS_KEY_OFFSETX PADDING_LEFT
-#define STATISTICS_VALUE_LEFT STATISTICS_KEY_WIDTH
-#define STATISTICS_VALUE_WIDTH (CONTENT_WIDTH - STATISTICS_KEY_WIDTH)
-#define STATISTICS_VALUE_OFFSETX (FONT_SMALL_LINE_HEIGHT / 2)
+#define STATISTICS_VALUE_GAP (FONT_SMALL_LINE_HEIGHT / 3)
 
 static cstring statisticsKeyStrings[] = {
 #if defined(DISPLAY_LANDSCAPE)
@@ -97,9 +84,7 @@ void drawStatistics(void)
 
     setFont(font_small);
 
-    char keyString[64];
     char valueString[32];
-    char unitString[32];
 
     mr_rectangle_t rectangle;
     mr_point_t offset;
@@ -108,9 +93,9 @@ void drawStatistics(void)
 
     for (uint32_t i = 0; i < STATISTICS_LINE_NUM; i++)
     {
-        strcpy(keyString, getString(statisticsKeyStrings[i]));
+        const char *value = valueString;
+        const char *unitString = "";
         strclr(valueString);
-        strclr(unitString);
 
         switch (statisticsType[i])
         {
@@ -136,8 +121,7 @@ void drawStatistics(void)
             {
                 strcpy(valueString, getString(STRING_LESSTHAN));
                 strcatFloat(valueString, 1000000 * deadTime, 1);
-                strcatChar(unitString, ' ');
-                strcat(unitString, getString(STRING_MICROSECONDS));
+                unitString = " " STRING_MICROSECONDS;
             }
 
             break;
@@ -151,28 +135,33 @@ void drawStatistics(void)
 
         case STATISTICS_DEVICEID_2:
             getDeviceId(valueString);
-            memmove(valueString, valueString + 12, strlen(valueString + 12) + 1);
+            value += 12;
 
             break;
 
         case STATISTICS_VOLTAGE:
             strcatFloat(valueString, getBatteryVoltage(), 3);
-            strclr(unitString);
-            strcatChar(unitString, ' ');
-            strcat(unitString, getString(STRING_VOLT_UNIT));
+            unitString = " " STRING_VOLT_UNIT;
 
             break;
+        }
+
+        // The value is right-aligned, the key gets the remaining width
+        int32_t keyWidth = CONTENT_WIDTH;
+        if (statisticsType[i] != STATISTICS_TITLE)
+        {
+            keyWidth -= PADDING_RIGHT + STATISTICS_VALUE_GAP + getTextWidth(value) + getTextWidth(unitString);
+            if (keyWidth < 0)
+                keyWidth = 0;
         }
 
         // Key
         rectangle = (mr_rectangle_t){
             STATISTICS_KEY_LEFT,
             y,
-            STATISTICS_KEY_WIDTH,
+            keyWidth,
             STATISTICS_LINE_HEIGHT,
         };
-        if (statisticsType[i] == STATISTICS_TITLE)
-            rectangle.width = CONTENT_WIDTH;
 
         offset = (mr_point_t){
             STATISTICS_KEY_OFFSETX,
@@ -187,16 +176,16 @@ void drawStatistics(void)
         else if (i == (STATISTICS_LINE_NUM - 1))
             rectangle.height += STATISTICS_BOTTOMMARGIN_HEIGHT;
 
-        setStrokeColor((!valueString[0] && !unitString[0]) ? COLOR_ELEMENT_ACTIVE : COLOR_ELEMENT_NEUTRAL);
-        drawText(keyString, &rectangle, &offset);
+        setStrokeColor((statisticsType[i] == STATISTICS_TITLE) ? COLOR_ELEMENT_ACTIVE : COLOR_ELEMENT_NEUTRAL);
+        drawText(getString(statisticsKeyStrings[i]), &rectangle, &offset);
 
         // Value
         if (statisticsType[i] != STATISTICS_TITLE)
         {
-            rectangle.x = STATISTICS_VALUE_LEFT;
-            rectangle.width = STATISTICS_VALUE_WIDTH;
-            offset.x = STATISTICS_VALUE_OFFSETX;
-            drawValueAndUnit(valueString, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
+            rectangle.x = keyWidth;
+            rectangle.width = CONTENT_WIDTH - keyWidth;
+            offset.x = STATISTICS_VALUE_GAP;
+            drawValueAndUnit(value, unitString, &rectangle, &offset, COLOR_INSTRUMENT_ENHANCED_SECONDARY);
         }
 
         y += STATISTICS_LINE_HEIGHT;

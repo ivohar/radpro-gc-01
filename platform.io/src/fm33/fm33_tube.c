@@ -13,8 +13,8 @@
 
 #if defined(FM33)
 
+#include "../apps/intervals.h"
 #include "../fm33/device.h"
-#include "../measurements/intervals.h"
 #include "../peripherals/tube.h"
 #include "../system/events.h"
 
@@ -63,6 +63,9 @@ void initTubeHardware(void)
 void setTubeHVEnabled(bool value)
 {
     tubeHardware.enabled = value;
+
+    // The interval up to the next pulse is not valid
+    tubeHardware.skipInterval = true;
 
     if (!value)
         gpio_clear(TUBE_HV_PORT, TUBE_HV_PIN);

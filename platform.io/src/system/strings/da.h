@@ -79,6 +79,9 @@
 // Firmware checksum failure notification
 #define STRING_SPLASH_FIRMWARE_CHECKSUM_FAILURE "ADVARSEL\n\nFirmware kontrolsumfejl."
 
+// Shown while the firmware is being updated
+#define STRING_SPLASH_UPDATE_MODE "Opdateringstilstand"
+
 // Custom HV profile notification
 #define STRING_NOTIFICATION_HVCUSTOM "ADVARSEL\n\nForkerte værdier kan skade enheden."
 
@@ -135,7 +138,6 @@
 #define STRING_RANDOM_GENERATOR "Tilfældsgenerator"
 #define STRING_GAME "Skak"
 #define STRING_STATISTICS "Statistik"
-#define STRING_DATAMODE "Datatilstand"
 
 // Pulses menu items
 #define STRING_SOUND "Lyd"

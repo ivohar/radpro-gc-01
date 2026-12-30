@@ -7,7 +7,7 @@
  * License: MIT
  */
 
-#include "../extras/rng.h"
+#include "../apps/rng.h"
 #include "../measurements/datalog.h"
 #include "../measurements/electricfield.h"
 #include "../measurements/magneticfield.h"
@@ -22,6 +22,7 @@
 #include "../system/power.h"
 #include "../system/settings.h"
 #include "../system/system.h"
+#include "../ui/system.h"
 
 #define START_BOOTLOADER_TIME_MS 200
 
@@ -498,7 +499,7 @@ static void processCommCommand(void)
         strcpy(comm.buffer, "\xde\xca\xfb\xad\xc0\xff\xee");
         comm.transmitState = TRANSMIT_RAW;
     }
-#if defined(BOOTLOADER)
+#if defined(BOOTLOADER) && !defined(BOOTLOADER_RAM)
     else if (parseToken(&s, "<BOOTLOADER1>>"))
     {
         strcpy(comm.buffer, "BOOTLOADER");
@@ -594,11 +595,22 @@ static void processCommTransmitReady(void)
     case TRANSMIT_BOOTLOADER:
         sleep(START_BOOTLOADER_TIME_MS);
 
+#if defined(BOOTLOADER_RAM)
+        // The battery indicator keeps the power enabled: USB may not power the
+        // device by itself, or may be disconnected during an update
+        powerOffWithBatteryIndicator(true);
+#else
         powerOff();
+#endif
 
-        // Turn off the display immediately; powerOff() alone would leave it on until next event loop.
-        setBacklight(false);
-        setDisplayEnabled(false);
+        // Shown until the bootloader ends: the display keeps its contents
+        drawSplash(getString(STRING_SPLASH_UPDATE_MODE));
+#if defined(DISPLAY_MONOCHROME)
+        refreshDisplay();
+#elif defined(DISPLAY_COLOR)
+        setDisplayEnabled(true);
+#endif
+        setBacklight(true);
 
         startBootloader();
 
@@ -631,11 +643,7 @@ static void processCommTransmitReady(void)
 void updateComm(void)
 {
     // Update comm state
-#if defined(DATA_MODE)
-    bool commShouldBeOpen = settings.dataMode;
-#else
     bool commShouldBeOpen = isUSBPowered();
-#endif
     if (!comm.open && commShouldBeOpen)
         openComm();
     else if (comm.open && !commShouldBeOpen)
