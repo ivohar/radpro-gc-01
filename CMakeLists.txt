@@ -61,10 +61,26 @@ set(RADPRO_SUPPORTED_BOARDS
     gq-gmc800_landscape
 )
 
+# Supported loaders (programs that run from RAM to update the firmware)
+set(RADPRO_SUPPORTED_LOADERS
+    loader-fnirsi-gc01_ch32f103r8
+    loader-fnirsi-gc01_apm32f103rb
+    loader-fnirsi-gc03
+    loader-fs2011-stm32f051c8
+    loader-fs2011-gd32f150c8
+    loader-fs2011-gd32f103c8
+    loader-bosean-fs600
+    loader-bosean-fs1000
+    loader-gq-gmc800v2
+)
+
 # Validate board selection
+set(RADPRO_LOADER FALSE)
 if(NOT RADPRO_SIMULATOR)
-    if(NOT RADPRO_BOARD IN_LIST RADPRO_SUPPORTED_BOARDS)
-        message(FATAL_ERROR "Unsupported RADPRO_BOARD: ${RADPRO_BOARD}\nSupported values: ${RADPRO_SUPPORTED_BOARDS}")
+    if(RADPRO_BOARD IN_LIST RADPRO_SUPPORTED_LOADERS)
+        set(RADPRO_LOADER TRUE)
+    elseif(NOT RADPRO_BOARD IN_LIST RADPRO_SUPPORTED_BOARDS)
+        message(FATAL_ERROR "Unsupported RADPRO_BOARD: ${RADPRO_BOARD}\nSupported values: ${RADPRO_SUPPORTED_BOARDS};${RADPRO_SUPPORTED_LOADERS}")
     endif()
 endif()
 
@@ -75,7 +91,15 @@ endif()
 
 # Firmware build directories are expected to be named <board>-<language>
 # (e.g. build/fnirsi-gc01_ch32f103r8-en), which is what tools/sign.py looks for.
-if(NOT RADPRO_SIMULATOR)
+# Loader build directories are named <loader>, for tools/test-bootloader.py.
+if(RADPRO_LOADER)
+    get_filename_component(_radpro_binary_dir_name "${CMAKE_BINARY_DIR}" NAME)
+    if(NOT _radpro_binary_dir_name STREQUAL RADPRO_BOARD)
+        message(WARNING
+            "Build directory '${_radpro_binary_dir_name}' does not match the expected name "
+            "'${RADPRO_BOARD}'. tools/test-bootloader.py looks for <build folder>/${RADPRO_BOARD}/.")
+    endif()
+elseif(NOT RADPRO_SIMULATOR)
     set(RADPRO_BUILD_NAME "${RADPRO_BOARD}-${RADPRO_LANGUAGE}")
     get_filename_component(_radpro_binary_dir_name "${CMAKE_BINARY_DIR}" NAME)
     if(NOT _radpro_binary_dir_name STREQUAL RADPRO_BUILD_NAME)
@@ -91,6 +115,8 @@ endif()
 
 # Map board name to JSON file name
 function(radpro_board_json board out_json)
+    # Loaders use the MCU of their device
+    string(REGEX REPLACE "^loader-" "" board "${board}")
     if(board STREQUAL "fnirsi-gc01_ch32f103r8")
         set(${out_json} "ch32f103r8" PARENT_SCOPE)
     elseif(board STREQUAL "fnirsi-gc01_apm32f103rb")
@@ -107,7 +133,7 @@ function(radpro_board_json board out_json)
         set(${out_json} "stm32g070cb" PARENT_SCOPE)
     elseif(board STREQUAL "bosean-fs5000" OR board STREQUAL "bosean-fs5000_landscape")
         set(${out_json} "stm32l431rc" PARENT_SCOPE)
-    elseif(board STREQUAL "gq-gmc800" OR board STREQUAL "gq-gmc800_landscape")
+    elseif(board STREQUAL "gq-gmc800" OR board STREQUAL "gq-gmc800_landscape" OR board STREQUAL "gq-gmc800v2")
         set(${out_json} "gd32f303rc" PARENT_SCOPE)
     else()
         message(FATAL_ERROR "No board JSON mapping for ${board}")
@@ -296,6 +322,135 @@ if(RADPRO_BOARD_EXTRA_FLAGS)
             list(APPEND RADPRO_BOARD_JSON_DEFINES "${CMAKE_MATCH_1}")
         endif()
     endforeach()
+endif()
+
+# ============================================================================
+# Loader Build
+# ============================================================================
+
+# The loaders are programs that run from RAM to update the firmware (see
+# "Loaders" in docs/developers-manual.md). They are not flashed or signed, and
+# do not depend on the language. Matches the [env:loader-*] sections of
+# platformio.ini.
+if(RADPRO_LOADER)
+    set(RADPRO_LOADER_DEFINES LOADER ${RADPRO_BOARD_JSON_DEFINES})
+    if(RADPRO_BOARD_F_CPU)
+        list(APPEND RADPRO_LOADER_DEFINES F_CPU=${RADPRO_BOARD_F_CPU})
+    endif()
+
+    # Start of the loader in RAM, for devices with USB: BOOTLOADER_PROGRAM_BASE
+    # in the header file of the device
+    set(RADPRO_LOADER_BASE "")
+
+    if(RADPRO_BOARD MATCHES "^loader-fs2011-")
+        list(APPEND RADPRO_LOADER_DEFINES FS2011 PWR_USB_USART FIRMWARE_BASE=0x08000000)
+    elseif(RADPRO_BOARD STREQUAL "loader-bosean-fs600")
+        list(APPEND RADPRO_LOADER_DEFINES FS600 FIRMWARE_BASE=0x08000000)
+    elseif(RADPRO_BOARD STREQUAL "loader-bosean-fs1000")
+        list(APPEND RADPRO_LOADER_DEFINES FS1000 FIRMWARE_BASE=0x08000000)
+    elseif(RADPRO_BOARD MATCHES "^loader-fnirsi-gc01_")
+        list(APPEND RADPRO_LOADER_DEFINES GC01 FIRMWARE_BASE=0x08004000)
+        set(RADPRO_LOADER_BASE 0x20003400)
+    elseif(RADPRO_BOARD STREQUAL "loader-fnirsi-gc03")
+        list(APPEND RADPRO_LOADER_DEFINES GC03 FIRMWARE_BASE=0x08006000)
+        set(RADPRO_LOADER_BASE 0x20005400)
+    elseif(RADPRO_BOARD STREQUAL "loader-gq-gmc800v2")
+        list(APPEND RADPRO_LOADER_DEFINES GMC800 GMC800V2 FIRMWARE_BASE=0x08005000 STM32_SYNC_PERIPHERALS)
+        set(RADPRO_LOADER_BASE 0x20004000)
+    else()
+        message(FATAL_ERROR "No loader configuration for ${RADPRO_BOARD}")
+    endif()
+
+    set(RADPRO_LOADER_SOURCES
+        "${RADPRO_SOURCE_DIR}/src/stm32/stm32_loader.c"
+        "${RADPRO_SOURCE_DIR}/src/stm32/stm32_flash.c"
+    )
+    set(RADPRO_LOADER_LINK_OPTIONS "")
+    if(RADPRO_LOADER_BASE)
+        list(APPEND RADPRO_LOADER_DEFINES USBD_ASM_DRIVER USB_PMASIZE=0x200)
+        file(GLOB _usb_sources CONFIGURE_DEPENDS
+            "${RADPRO_SOURCE_DIR}/lib/libusb_stm32/*.c"
+            "${RADPRO_SOURCE_DIR}/lib/libusb_stm32/*.[sS]"
+        )
+        list(APPEND RADPRO_LOADER_SOURCES
+            "${RADPRO_SOURCE_DIR}/src/stm32/stm32_usb.c"
+            ${_usb_sources}
+        )
+        list(APPEND RADPRO_LOADER_LINK_OPTIONS "-Wl,--defsym=LOADER_BASE=${RADPRO_LOADER_BASE}")
+        set(RADPRO_LOADER_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/loader-usb.ld")
+    else()
+        set(RADPRO_LOADER_LINKER_SCRIPT "${RADPRO_SCRIPT_DIR}/loader.ld")
+    endif()
+
+    # Vendored CMSIS headers of the MCU family, e.g. STM32F1 -> stm32f1
+    if(NOT RADPRO_BOARD_EXTRA_FLAGS MATCHES "STM32[FGL][0-9]")
+        message(FATAL_ERROR "Unknown STM32 family in ${RADPRO_BOARD_JSON_PATH}")
+    endif()
+    string(TOLOWER "${CMAKE_MATCH_0}" _cmsis_family)
+    set(_cmsis_core_dir "${CMAKE_SOURCE_DIR}/vendor/cmsis/core/Include")
+    set(_cmsis_device_dir "${CMAKE_SOURCE_DIR}/vendor/cmsis/${_cmsis_family}/Include")
+    foreach(_dir IN ITEMS "${_cmsis_core_dir}" "${_cmsis_device_dir}")
+        if(NOT EXISTS "${_dir}")
+            message(FATAL_ERROR
+                "Vendored CMSIS headers not found at: ${_dir}\n"
+                "Please run 'tools/vendor-cmsis.sh' or follow instructions in VENDOR_CMSIS_INSTRUCTIONS.md")
+        endif()
+    endforeach()
+
+    set(RADPRO_LOADER_CPU_OPTIONS "-mcpu=${RADPRO_BOARD_CPU}" -mthumb -mfloat-abi=soft)
+
+    add_executable(radpro-loader ${RADPRO_LOADER_SOURCES})
+    target_include_directories(radpro-loader PRIVATE
+        "${RADPRO_SOURCE_DIR}/src"
+        "${RADPRO_SOURCE_DIR}/lib/stm32"
+        "${RADPRO_SOURCE_DIR}/lib/libusb_stm32"
+        "${_cmsis_core_dir}"
+        "${_cmsis_device_dir}"
+    )
+    target_compile_definitions(radpro-loader PRIVATE ${RADPRO_LOADER_DEFINES})
+    target_compile_options(radpro-loader PRIVATE
+        -Os
+        -flto
+        -ffunction-sections
+        -fdata-sections
+        -Wall
+        ${RADPRO_LOADER_CPU_OPTIONS}
+    )
+    target_link_options(radpro-loader PRIVATE
+        -nostdlib
+        -flto
+        -Os
+        # The linker fails if link-time optimization is the first to need the C library
+        -Wl,-u,memset
+        -Wl,--gc-sections
+        "-Wl,-Map=${CMAKE_BINARY_DIR}/firmware.map"
+        # Size-optimized C library, like PlatformIO
+        --specs=nano.specs
+        ${RADPRO_LOADER_CPU_OPTIONS}
+        ${RADPRO_LOADER_LINK_OPTIONS}
+        "-T${RADPRO_LOADER_LINKER_SCRIPT}"
+    )
+    target_link_libraries(radpro-loader PRIVATE -lc -lgcc)
+
+    # Same file names as PlatformIO, so that "test-bootloader.py -b ../build"
+    # finds build/<loader>/firmware.bin
+    set_target_properties(radpro-loader PROPERTIES
+        OUTPUT_NAME firmware
+        SUFFIX ".elf"
+        LINK_DEPENDS "${RADPRO_LOADER_LINKER_SCRIPT}"
+    )
+    add_custom_command(TARGET radpro-loader POST_BUILD
+        COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:radpro-loader> "${CMAKE_BINARY_DIR}/firmware.bin"
+        BYPRODUCTS "${CMAKE_BINARY_DIR}/firmware.bin"
+        COMMENT "Generating firmware.bin (loader, runs from RAM: do not flash)"
+        VERBATIM
+    )
+
+    message(STATUS "Loader:        ${RADPRO_BOARD}")
+    message(STATUS "CPU:           ${RADPRO_BOARD_CPU}")
+    message(STATUS "Linker script: ${RADPRO_LOADER_LINKER_SCRIPT}")
+
+    return()
 endif()
 
 # Base build flags (from platformio.ini [base] section)

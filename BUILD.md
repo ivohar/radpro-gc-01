@@ -99,6 +99,13 @@ Selects the target hardware board. Available options:
 - `gq-gmc800` - GQ GMC-800
 - `gq-gmc800_landscape` - GQ GMC-800 (landscape)
 
+To build a [loader](docs/developers-manual.md#loaders) (a program that runs from RAM to update the firmware) instead of a firmware, use one of: `loader-fnirsi-gc01_ch32f103r8`, `loader-fnirsi-gc01_apm32f103rb`, `loader-fnirsi-gc03`, `loader-fs2011-stm32f051c8`, `loader-fs2011-gd32f150c8`, `loader-fs2011-gd32f103c8`, `loader-bosean-fs600`, `loader-bosean-fs1000`, `loader-gq-gmc800v2`. `RADPRO_LANGUAGE` is ignored. For example:
+
+```bash
+cmake -G Ninja -B build/loader-fnirsi-gc03 -DRADPRO_BOARD=loader-fnirsi-gc03
+cmake --build build/loader-fnirsi-gc03
+```
+
 ### RADPRO_LANGUAGE
 
 Selects the UI language and corresponding fonts. Examples: `en`, `de`, `fr`, `es`, `ja`, `zh_CN`, etc.
@@ -115,6 +122,8 @@ After a successful firmware build, you will find:
 - `build/<board>-<language>/<board>.bin` - Binary firmware image
 - `build/<board>-<language>/<board>.hex` - Intel HEX firmware image
 - `build/<board>/radpro.map` - Linker map file
+
+A loader build creates `build/<loader>/firmware.elf`, `firmware.bin` and `firmware.map`. Do not flash these files: send them to a device with `tools/test-bootloader.py` (run it from the `tools` folder, with `-b ../build`).
 
 ## Flashing Firmware
 

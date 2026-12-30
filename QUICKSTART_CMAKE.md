@@ -113,6 +113,8 @@ Use with `-DRADPRO_BOARD=<name>` or `--board <name>`:
 - `gq-gmc800` - GQ GMC-800
 - `gq-gmc800_landscape` - GQ GMC-800 (landscape)
 
+Loaders (see [BUILD.md](BUILD.md#radpro_board)) are built the same way, for example `./cmake-build.sh --board loader-fnirsi-gc03`.
+
 ## Supported Languages
 
 Use with `-DRADPRO_LANGUAGE=<code>` or `--language <code>`:

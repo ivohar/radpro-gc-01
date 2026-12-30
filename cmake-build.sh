@@ -34,6 +34,11 @@ usage() {
     echo "  bosean-fs600, bosean-fs1000, bosean-fs5000, bosean-fs5000_landscape"
     echo "  gq-gmc800, gq-gmc800_landscape"
     echo ""
+    echo "Supported loaders (use as BOARD, the language is ignored):"
+    echo "  loader-fnirsi-gc01_ch32f103r8, loader-fnirsi-gc01_apm32f103rb, loader-fnirsi-gc03"
+    echo "  loader-fs2011-stm32f051c8, loader-fs2011-gd32f150c8, loader-fs2011-gd32f103c8"
+    echo "  loader-bosean-fs600, loader-bosean-fs1000, loader-gq-gmc800v2"
+    echo ""
     echo "Examples:"
     echo "  $0                                    # Build default board (FNIRSI GC-01 CH32F103R8)"
     echo "  $0 --board fnirsi-gc03 --language de # Build FNIRSI GC-03 with German UI"
@@ -76,6 +81,9 @@ done
 if [ "$SIMULATOR" = true ]; then
     BUILD_DIR="build/simulator"
     BUILD_NAME="simulator"
+elif [[ "$BOARD" == loader-* ]]; then
+    BUILD_DIR="build/${BOARD}"
+    BUILD_NAME="firmware"
 else
     BUILD_DIR="build/${BOARD}-${LANGUAGE}"
     BUILD_NAME="${BOARD}"
@@ -146,6 +154,11 @@ if [ "$SIMULATOR" = true ]; then
     for variant in monochrome color-landscape color-portrait color-portrait-125ppi; do
         echo "  ${BUILD_DIR}/radpro-${variant}"
     done
+elif [[ "$BOARD" == loader-* ]]; then
+    echo -e "${YELLOW}Loader files (run from RAM, do not flash):${NC}"
+    echo "  ${BUILD_DIR}/${BUILD_NAME}.elf"
+    echo "  ${BUILD_DIR}/${BUILD_NAME}.bin"
+    echo "  ${BUILD_DIR}/${BUILD_NAME}.map"
 else
     echo -e "${YELLOW}Firmware files:${NC}"
     echo "  ${BUILD_DIR}/${BUILD_NAME}.elf"

@@ -94,6 +94,11 @@ if %SHOW_HELP%==1 (
     echo   bosean-fs600, bosean-fs1000, bosean-fs5000, bosean-fs5000_landscape
     echo   gq-gmc800, gq-gmc800_landscape
     echo.
+    echo Supported loaders ^(use as BOARD, the language is ignored^):
+    echo   loader-fnirsi-gc01_ch32f103r8, loader-fnirsi-gc01_apm32f103rb, loader-fnirsi-gc03
+    echo   loader-fs2011-stm32f051c8, loader-fs2011-gd32f150c8, loader-fs2011-gd32f103c8
+    echo   loader-bosean-fs600, loader-bosean-fs1000, loader-gq-gmc800v2
+    echo.
     echo Examples:
     echo   %~nx0                                       # Build default board
     echo   %~nx0 --board fnirsi-gc03 --language de    # Build with German UI
@@ -103,9 +108,14 @@ if %SHOW_HELP%==1 (
 )
 
 REM Set build directory
+set LOADER=0
+if /i "%BOARD:~0,7%"=="loader-" set LOADER=1
 if %SIMULATOR%==1 (
     set BUILD_DIR=build\simulator
     set BUILD_NAME=simulator
+) else if %LOADER%==1 (
+    set BUILD_DIR=build\%BOARD%
+    set BUILD_NAME=firmware
 ) else (
     set BUILD_DIR=build\%BOARD%-%LANGUAGE%
     set BUILD_NAME=%BOARD%
@@ -182,6 +192,11 @@ if %SIMULATOR%==1 (
     echo   %BUILD_DIR%\radpro-color-portrait.exe
     echo   %BUILD_DIR%\radpro-color-portrait-125ppi.exe
     echo Run them with %MSYS2_UCRT64%\bin in PATH ^(for SDL2.dll^).
+) else if %LOADER%==1 (
+    echo Loader files ^(run from RAM, do not flash^):
+    echo   %BUILD_DIR%\%BUILD_NAME%.elf
+    echo   %BUILD_DIR%\%BUILD_NAME%.bin
+    echo   %BUILD_DIR%\%BUILD_NAME%.map
 ) else (
     echo Firmware files:
     echo   %BUILD_DIR%\%BUILD_NAME%.elf
